@@ -16,7 +16,7 @@
       ],
       "blocks": [
         {
-          "text": "Gli switch apprendono destinazioni Ethernet e inoltrano frame entro il dominio previsto. Una VLAN separa logicamente il traffico a livello 2. Il perimetro della VLAN va considerato insieme a routing, policy e autorizzazione degli endpoint."
+          "text": "Gli switch apprendono l’associazione fra indirizzo MAC sorgente e porta di ingresso; usano poi il MAC di destinazione per decidere l’inoltro del frame. Una VLAN separa logicamente il traffico a livello 2. Il perimetro della VLAN va considerato insieme a routing, policy e autorizzazione degli endpoint."
         }
       ]
     },

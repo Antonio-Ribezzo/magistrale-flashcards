@@ -4,9 +4,20 @@ Una piattaforma web **statica, mobile-first, gratuita e senza backend** per la p
 
 ## Cosa è già pronto
 
+La verifica della prima versione è documentata in
+[Verifica delle lezioni](docs/VERIFICA_LEZIONI.md), con copertura, correzioni e
+limiti del controllo. Esegui `npm test` e `npm run audit:lessons` per ripeterne i
+controlli automatici.
+
 - Dashboard per **Controllo di Gestione**, **Marketing e Customer Analytics**, **Fondamenti di Cybersecurity**, **Sistemi Informativi**.
 - Catalogo materie → capitoli → argomenti → flashcard, costruito da file JSON esterni all'interfaccia.
 - Modalità di studio: tutte, nuove, incerte, in scadenza, casuali, singola materia/capitolo/argomento.
+- **Studia oggi**: sessioni guidate da 2, 2½ o 3 ore, spiegazioni, indizi, risposte scritte o orali, confronto, casi applicativi e recupero degli errori.
+- **Impara da zero**: primo studio per sezioni, concetti spiegati, esempi progressivi, completamenti con aiuti e riepiloghi, senza voti iniziali.
+- Pause salvate ogni sei concetti nelle lezioni lunghe, domande guida e collegamenti al manuale originale.
+- **Piano di studio**: obiettivo modificabile, ore settimanali, scenari da due o tre ore, calendario per quattro esami e timer per calibrare le stime.
+- **Laboratorio a missioni**: scelta del metodo, correzione di errori preparati, ricostruzione delle risposte e simulazione orale con domanda successiva, sui concetti già studiati.
+- **Agenda dei ripassi**: scadenze di flashcard, studio guidato e laboratorio, filtri per materia e percorso, prossimi sette giorni e avvio di sessioni brevi.
 - Flashcard con **domanda → risposta fondamentale → approfondimento espandibile → esempio → formule → collegamenti → errori → fonte**.
 - Autovalutazione in quattro livelli, ripassi basati su intervalli iniziali **1, 3, 7, 14 giorni**, ampliabili dopo ripassi riusciti.
 - Progresso per materia e capitolo, distinguendo **copertura** e **padronanza verificata**.
@@ -14,7 +25,7 @@ Una piattaforma web **statica, mobile-first, gratuita e senza backend** per la p
 - Importazione **locale** di singoli capitoli JSON come anteprima; la pubblicazione su GitHub Pages è separata.
 - Tema chiaro/scuro, responsive per Android e desktop, accessibilità dei controlli.
 
-**Importante:** i contenuti dei quattro manuali **non sono stati inventati**. Le quattro materie sono inizialmente vuote. Il file `examples/capitolo-template.json` contiene *segnaposto*, non materiale per lo studio; non viene caricato dal catalogo.
+Il catalogo contiene i capitoli e le flashcard delle quattro materie; i manuali PDF sono in `docs/` e i testi consultabili nell’app in `content/readers/`. Il file `examples/capitolo-template.json` contiene *segnaposto*, non materiale per lo studio; non viene caricato dal catalogo.
 
 ## Scelte tecniche
 
@@ -44,6 +55,33 @@ Per test automatizzati (Node.js 20+):
 ```bash
 npm test
 ```
+
+### Revisione dell’interfaccia
+
+`styles.css` contiene i componenti; `ui.css` definisce palette, tipografia,
+spaziature e adattamenti responsive condivisi. Il tema non richiede font esterni.
+Su mobile la barra ha cinque accessi e il menu completo include tutte le modalità,
+le quattro materie, i ripassi e le impostazioni. Tabelle, pagine ingrandite e
+formule mantengono lo scorrimento all’interno del proprio contenitore.
+
+Per ripetere la verifica visuale serve Node.js 22+, il server locale sulla porta
+8000 e Chrome headless con debug remoto sulla porta 9333, avviato con un
+**profilo temporaneo dedicato**. Il comando è:
+
+```bash
+node scripts/browser-review.mjs --menu --full --contrast
+```
+
+La modalità `--full` inserisce progressi di prova in IndexedDB: va eseguita nel
+profilo di test, separato dai dati di studio personali. Verifica viewport da
+320 a 1440 pixel, menu, controlli, moduli, lezioni, missioni, temi chiaro/scuro,
+zoom delle pagine, tabelle, persistenza delle spunte ed esportazione/importazione
+del backup. Salva schermate e report JSON nella cartella temporanea
+`magistrale-visual-review`. Il controllo del contrasto riguarda i testi su sfondi
+uniformi e non equivale a una certificazione di accessibilità.
+
+Le prove su dispositivi fisici, in particolare Safari iOS con tastiera aperta,
+restano necessarie per validare i comportamenti specifici del sistema operativo.
 
 ## Pubblicazione su GitHub Pages
 
@@ -84,6 +122,24 @@ Da **Impostazioni → Carica capitolo JSON** puoi testare un capitolo *soltanto 
 
 ## Backup, privacy e protezione dei progressi
 
+### Centro di controllo
+
+Apri **Centro di controllo** dal menu laterale oppure **Progressi** nella barra mobile.
+Le checkbox permettono di segnare un capitolo o tutti i capitoli di un esame come
+completati. La selezione dell’esame è parziale quando solo alcuni capitoli sono
+completi; togliere la spunta all’esame riapre tutti i suoi capitoli. Puoi cambiare
+la spunta anche dalla pagina del capitolo e dalla lettura del manuale.
+
+Il salvataggio è automatico in IndexedDB nel browser corrente. Quando cambi
+dispositivo puoi ricostruire il punto raggiunto con poche spunte, senza importare
+un JSON. **Non è una sincronizzazione tra dispositivi** e non trasferisce lo storico
+delle risposte. Le spunte sono incluse nel backup esistente, con le stesse regole
+di importazione conservativa e sovrascrittura esplicita.
+
+Il completamento manuale del programma è distinto da copertura delle flashcard,
+padronanza verificata e calendario dei ripassi: non crea valutazioni fittizie né
+elimina ripassi. I nuovi capitoli aggiunti al programma partono da completare.
+
 - **Impostazioni → Esporta backup JSON** salva progressi, storico, preferenze e contenuti locali.
 - **Ripristina backup** importa i dati assenti. In caso di ID già presenti, **non li sovrascrive** per impostazione predefinita.
 - È disponibile una checkbox esplicita, con conferma, per sostituire gli elementi esistenti con quelli importati.
@@ -92,6 +148,142 @@ Da **Impostazioni → Carica capitolo JSON** puoi testare un capitolo *soltanto 
 - L'importazione dei progressi non impone che tutte le flashcard siano già pubblicate: una valutazione può restare conservata fino all'aggiunta del capitolo con lo stesso ID.
 
 ## Guida allo studio
+
+### Agenda unica dei ripassi
+
+Apri **Agenda ripassi** dal menu oppure **Ripassa** in Studia oggi. La pagina
+raccoglie le scadenze delle flashcard libere, delle schede e dei casi dello studio
+guidato e delle attività del laboratorio. Mostra prima i ritardi, poi le attività
+di oggi, e permette di consultare i prossimi sette giorni con filtri per materia
+e percorso. Le attività future sono consultabili ma non avviabili dall’agenda.
+
+I contatori indicano **attività**, non concetti unici: lo stesso concetto può avere
+scadenze distinte in più modalità. Il totale dell’agenda è visibile anche nella
+panoramica e nel menu. I risultati restano nei registri originali: valutare una
+flashcard non modifica automaticamente il risultato di una missione o dello
+studio guidato. Letture e spunte manuali non producono scadenze fittizie.
+
+I pulsanti avviano gruppi fino a 10 flashcard, 5 attività guidate o 3 attività del
+laboratorio, sempre per una materia alla volta. I risultati già salvati restano
+conservati; se esiste una sessione in corso nello stesso percorso, viene ripresa
+invece di sostituirla. Dopo una valutazione l’agenda aggiorna le scadenze. Dalle
+sessioni avviate nell’agenda puoi tornare direttamente al riepilogo.
+I ripassi guidati brevi non aggiungono pause obbligatorie o ripetizioni immediate:
+gli errori aggiornano la scadenza successiva senza allungare il gruppo scelto.
+
+I record per contenuti non disponibili, prerequisiti mancanti o date non valide
+sono segnalati separatamente e rimangono nel backup. L’agenda è una vista dei
+dati locali esistenti: non richiede una migrazione del database né introduce
+sincronizzazione fra dispositivi. La precedente vista delle sole flashcard resta
+raggiungibile da **Vista flashcard libere** in fondo alla pagina.
+
+### Impara da zero: il primo studio
+
+Apri **Impara da zero** dal menu, dalla pagina del capitolo oppure da **Studia
+oggi**, dove è il primo percorso proposto. Scegli una delle quattro materie e un
+capitolo. Ogni blocco segue orientamento → lettura → spiegazione dei concetti →
+esempi disponibili → attività assistita → riepilogo. Puoi tornare indietro o
+consultare liberamente l’indice delle sezioni.
+
+Il percorso conserva tutte le sezioni del lettore, comprese introduzioni,
+tabelle e pagine illustrate. Tutte le schede vengono associate una sola volta
+alle sezioni; gli argomenti non mappati dal lettore sono aggiunti in fondo usando
+le loro spiegazioni. Per Sistemi Informativi si leggono le pagine del manuale
+prima di passare ai concetti. Gli esempi svolti presenti nei materiali vengono
+rivelati un passaggio alla volta; non vengono inventati svolgimenti mancanti.
+
+Le attività iniziali completano una frase del materiale con parole proposte e
+mostrano il testo di aiuto per impostazione predefinita. Puoi nasconderlo,
+riprovare oppure proseguire senza svolgere l’attività. Non assegnano voti o
+padronanza e non richiedono risposte autonome prima delle spiegazioni.
+
+Il salvataggio avviene ad ogni passaggio in IndexedDB ed è incluso nei backup.
+Alla riapertura riprendi la fase e il concetto raggiunti. **Sezione affrontata**,
+spunta manuale del capitolo e verifica della memoria restano registri distinti.
+Il primo studio conta anche per bilanciare la rotazione dei quattro esami.
+
+In **Studia oggi**, la sezione **Ripassa e mettiti alla prova** è separata e
+richiudibile. Le prime domande riguardano le schede già affrontate in questo
+percorso o nella precedente modalità guidata; i casi applicativi richiedono che
+siano state affrontate le schede del capitolo. Le flashcard libere restano
+consultabili dalla biblioteca.
+
+### Studia oggi
+
+Apri **Studia oggi** dal menu o **Studia** dalla barra mobile. Scegli la materia
+e un budget di 120, 150 o 180 minuti. Il piano propone prima un gruppo di ripassi
+in scadenza, poi nuove schede nell’ordine del catalogo e casi applicativi dai
+materiali già presenti. Il numero di attività è una stima iniziale, non un timer:
+puoi interrompere e riprendere oppure terminare la serata conservando i risultati.
+
+Le quattro materie hanno pari spazio nella rotazione: prima vengono proposte
+quelle ancora da iniziare, poi quella studiata meno di recente. La proposta
+considera sessioni, letture e risposte guidate già salvate, anche nelle sessioni
+interrotte. A parità di attività l’ordine è CDG → Marketing → Cybersecurity →
+Sistemi Informativi. Puoi sempre scegliere manualmente la materia. La pagina
+mostra insieme copertura, verifiche, ripassi e data di ultimo studio dei quattro
+esami, così le parti trascurate rimangono visibili.
+
+Per una nuova scheda leggi la spiegazione e l’eventuale esempio, poi rispondi
+senza il testo visibile. Puoi scrivere o rispondere a voce, chiedere un indizio,
+rileggere e confrontare gli elementi della soluzione con ciò che avevi detto.
+La valutazione è **manuale**, senza correzione automatica o chiamate a servizi AI.
+Le risposte incomplete ritornano una volta nella sessione e poi nei ripassi.
+
+La sessione, le risposte valutate e i progressi guidati si salvano in IndexedDB.
+La bozza scritta si salva quando esci dal campo o passi al confronto. Dopo una
+riapertura scegli **Riprendi sessione**. Questi dati sono inclusi nei backup JSON
+esistenti, con le stesse regole di importazione.
+
+Il registro mostra ogni argomento e le sue schede: da affrontare, in corso,
+affrontato, da riprovare o verificato. Una scheda risulta verificata solo dopo una
+risposta completa senza aiuti in un giorno successivo a un precedente successo.
+La ripetizione immediata di un errore non basta. Un argomento richiede la verifica
+di tutte le sue schede. Il registro copre il catalogo, senza attribuire una
+verifica ai punti senza schede o sostituire la consultazione del manuale.
+
+I progressi guidati e i loro ripassi sono separati dalle autovalutazioni della
+modalità flashcard e dalle spunte manuali del Centro di controllo. Una spunta
+non consente al percorso guidato di presumere la padronanza dei contenuti.
+
+### Laboratorio a missioni: ripasso e messa alla prova
+
+Apri **Laboratorio** dal menu o **Prepara una missione** in Studia oggi. Scegli
+una delle quattro materie e una missione mista o un formato specifico. Una
+missione contiene fino a tre attività diverse, con una durata indicativa di
+5–7 minuti per attività. Se hai affrontato pochi concetti, le attività disponibili
+possono essere meno di tre. Il laboratorio usa solo le schede già affrontate in
+Impara da zero o nella modalità guidata; le spunte manuali non sbloccano attività.
+
+- **Scegli il metodo:** affronta un caso, proponi il procedimento, motivane la
+  scelta e interpreta il risultato. I casi completi arrivano dopo aver affrontato
+  tutte le schede del capitolo. Le alternative di metodo vengono solo da altri
+  casi già disponibili; se ne conosci uno solo, proponi il metodo a parole.
+- **Trova e correggi l’errore:** correggi un’affermazione segnalata esplicitamente
+  come volutamente errata. Gli esercizi preparati in `js/lab-errors.js` sono
+  collegati a schede precise, una per materia nella dotazione iniziale. La
+  correzione mostra la risposta originale e una spiegazione del contrasto.
+- **Ricostruisci la risposta:** riordina da due a sei parti del testo di riferimento
+  con pulsanti utilizzabili anche da tastiera, poi spiega i collegamenti. L’ordine
+  originale è un riferimento, non la prova che ogni ordine alternativo sia errato.
+- **Simulazione orale:** rispondi a una domanda e a una richiesta successiva di
+  esempio, collegamento o riformulazione, prima di vedere la risposta. Puoi
+  scrivere oppure parlare a voce: non c’è registrazione o riconoscimento vocale.
+
+Il confronto usa risposta, fonti e criteri espliciti. La valutazione resta manuale;
+non c’è correzione semantica tramite AI. La consultazione del materiale viene
+indicata come aiuto. Una risposta completa richiede il confronto di tutti i
+criteri, senza assegnare automaticamente padronanza o completamento del programma.
+
+Passaggi, scelte, ordine ricostruito e risultati sono salvati in IndexedDB. Le
+bozze si salvano quando esci dal campo o passi al confronto. Puoi riprendere dopo
+una riapertura, terminare una missione prima della fine e scegliere **Recupera gli
+errori**. I risultati incompleti hanno un ripasso dal giorno successivo, quelli
+completi dopo tre giorni; puoi esercitarti di nuovo anche prima. Gli errori scaduti
+hanno precedenza sulle attività nuove nella stessa modalità. I risultati entrano
+nei backup e contano come studio nella rotazione bilanciata dei quattro esami.
+
+### Flashcard libere
 
 1. In una materia, scegli *Schede nuove* per il primo ciclo.
 2. Leggi la domanda, **prova a rispondere senza aiuto**, poi mostra la risposta.
@@ -125,6 +317,44 @@ magistrale-flashcards/
     └── logic.test.js
 ```
 
+## Piano di preparazione e misura del tempo
+
+**Piano di studio** nel menu propone come obiettivo il **15 gennaio 2027**:
+è una data di preparazione modificabile, non la data presunta di un appello.
+Le date effettive dei quattro esami restano vuote finché non vengono inserite.
+La disponibilità iniziale è di 120 minuti ogni giorno, vacanze incluse; uno
+scenario separato confronta altri 60 minuti facoltativi. Ogni giorno può essere
+modificato o impostato a zero.
+
+Il calendario assegna al massimo due materie al giorno al primo studio, riserva
+il 25% ai ripassi e tre giorni finali al consolidamento. Include tutte le sezioni
+del percorso e divide su più giornate quelle lunghe. Mostra il carico che non
+rientra nelle ore disponibili; eventuali materiali non caricati rendono la stima
+incompleta. Le spunte manuali possono escludere capitoli dal primo studio, ma
+restano distinte dalla conoscenza verificata.
+
+Le durate iniziali sono euristiche: testo, numero di schede e passaggi degli
+esempi determinano unità di carico da otto minuti iniziali. Non costituiscono una
+garanzia di preparazione, soprattutto per pagine immagine, esercizi e progetti.
+**Avvia tempo** nelle lezioni e nelle attività misura solo il tempo nell'app:
+pausa esplicita, cambio di materia/modalità, finestra non attiva e pagina nascosta
+interrompono il conteggio. Dopo una riapertura il timer resta in pausa; intervalli
+senza aggiornamenti oltre 30 secondi non sono contati interamente. La lettura di
+PDF esterni non viene misurata. **Termina e salva** registra il campione.
+
+Dopo almeno tre sessioni di primo studio, 15 minuti registrati e tre unità di
+carico completate, il piano usa il rapporto fra tempo e nuovi completamenti.
+Preferisce il ritmo della materia, altrimenti quello generale; i ripassi non
+calibrano il primo studio. Il tempo già registrato viene sottratto dalla
+disponibilità giornaliera. Configurazione e registrazioni sono in IndexedDB e nei
+backup: non esiste sincronizzazione automatica fra dispositivi.
+
+Quattro lezioni campione, una per materia, hanno indicazioni iniziali e obiettivi.
+Nelle nuove lezioni gli esempi delle schede accompagnano subito i concetti;
+gli esempi svolti del lettore conservano la propria sequenza. Le sessioni salvate
+restano riprendibili. Questo intervento non certifica la correttezza scientifica
+di tutti i materiali: resta da validare la qualità didattica delle altre lezioni.
+
 ## Versione
 
-**1.0.0** — Prima versione funzionante: struttura multiesame, sessioni, ripassi, archiviazione, import/export; **in attesa dei manuali** per il popolamento didattico rigoroso capitolo per capitolo.
+**1.0.0** — Struttura multiesame, catalogo dai manuali, sessioni guidate, ripassi, centro di controllo e import/export dei progressi locali.

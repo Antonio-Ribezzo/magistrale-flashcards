@@ -22,12 +22,13 @@ export function readerState(chapterId) {
   return loaded.get(chapterId);
 }
 
-export function loadReader(chapterId) {
+export function loadReader(chapterId, {retry=false} = {}) {
   const url = readers.get(chapterId);
-  if (!url || loaded.has(chapterId)) return;
+  if (!url) return;
+  if (loaded.has(chapterId) && !(retry && loaded.get(chapterId).failed)) return loaded.get(chapterId).promise;
   const state = {};
   loaded.set(chapterId, state);
-  return fetch(url)
+  state.promise = fetch(url)
     .then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
@@ -38,4 +39,5 @@ export function loadReader(chapterId) {
     .catch(() => {
       state.failed = true;
     });
+  return state.promise;
 }

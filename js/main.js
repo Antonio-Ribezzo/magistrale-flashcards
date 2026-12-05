@@ -1,4 +1,12 @@
 import {subjectGraphs} from './subject-graphs.js';
+import {createGuidedStudy} from './guided-view.js';
+import {createLearning} from './learning-view.js';
+import {createLab} from './lab-view.js';
+import {reviewAgenda} from './agenda.js';
+import {createAgenda} from './agenda-view.js';
+import {createPlanning} from './planning-view.js';
+import {createStudyClock} from './study-time.js';
+import {isChapterCompleted, completionSummary, completionRecord} from './completion.js';
 import {canVerify, latestVerificationAttempts, makeVerification, mixedCases, pickMixedCases, verificationCriteria, verificationKinds} from './verification.js';
 import {hasReader, loadReader, readerState} from './reader.js';
 import {chapterManual, subjectManual} from './manuals.js';
@@ -63,6 +71,17 @@ function rich(text) {
 let published=null;let catalog=null;let reviews={};let history=[];let settings={theme:'light'};let localChapters=[];
 let verificationSession=null;
 let session=null;let toastTimer=null;let libraryFilter={subject:'',chapter:'',topic:'',mode:'all',search:''};
+let agendaCache=null;
+function currentAgenda(){if(!agendaCache||agendaCache.today!==localDay())agendaCache=reviewAgenda(catalog,reviews,settings);return agendaCache;}
+const guided=createGuidedStudy({getCatalog:()=>catalog,getSettings:()=>settings,getAgenda:currentAgenda,put,layout,esc,rich,btn,link,render,toast});
+const learning=createLearning({getCatalog:()=>catalog,getSettings:()=>settings,put,layout,esc,rich,btn,link,readerBlock,render,toast});
+const lab=createLab({getCatalog:()=>catalog,getSettings:()=>settings,put,layout,esc,rich,btn,link,render,toast});
+const agenda=createAgenda({getCatalog:()=>catalog,getSettings:()=>settings,getAgenda:currentAgenda,
+  getFlashcardSession:()=>session,startFlashcards:(cards,subject)=>{
+    startStudy({mode:'due',subject},cards);if(session)session.chapterReturn='#/reviews';
+  },guided,lab,layout,esc,btn,link,render,toast});
+const planning=createPlanning({getCatalog:()=>catalog,getSettings:()=>settings,getLocation:()=>window.location.hash,put,layout,esc,btn,link,render,toast});
+const clock=createStudyClock({getCatalog:()=>catalog,getSettings:()=>settings,getContext:getStudyContext,put,esc,btn,render,toast});
 
 const subjectCards = id => catalog.cards.filter(c=>!id||c.subjectId===id);
 const subjectChapters = id => catalog.chapters.filter(c=>c.subjectId===id);
@@ -75,28 +94,106 @@ function routeParts(){
   const [path,query='']=(window.location.hash||'#/').slice(1).split('?');
   return {segments:path.split('/').filter(Boolean),params:new URLSearchParams(query)};
 }
+function getStudyContext(){
+  const {segments}=routeParts();
+  if(segments[0]==='learn'&&segments[2]){
+    const context=learning.getStudyContext();
+    return context?.chapterId===segments[2]?context:null;
+  }
+  if(segments[0]==='today'&&segments[1]==='session'){
+    const active=settings['guided-study']?.active;
+    return active&&!['done','break'].includes(active.phase)?{subjectId:active.subjectId,kind:'review'}:null;
+  }
+  if(segments[0]==='lab'&&segments[1]==='session'){
+    const active=settings['study-lab']?.active;
+    return active&&active.phase!=='done'?{subjectId:active.subjectId,kind:'lab'}:null;
+  }
+  if(segments[0]==='study'&&session&&session.index<session.cards.length){
+    const card=catalog.cards.find(card=>card.id===session.cards[session.index]);
+    return card?{subjectId:card.subjectId,kind:'flashcards'}:null;
+  }
+  return null;
+}
 function toast(message,type='info'){
   $('.toast')?.remove();clearTimeout(toastTimer);
   const el=document.createElement('div');el.className=`toast ${type}`;el.setAttribute('role','status');el.textContent=message;document.body.appendChild(el);
   toastTimer=setTimeout(()=>el.remove(),5000);
 }
 function layout(content,section='dashboard',crumb='Panoramica'){
-  const nav=(key,label,ic,route,count='')=>`<a class="nav-link ${section===key?'active':''}" href="${route}">${icon(ic)}<span>${label}</span>${count?`<span class="nav-count">${count}</span>`:''}</a>`;
+  const nav=(key,label,ic,route,count='')=>`<a class="nav-link ${section===key?'active':''}" href="${route}" ${section===key?'aria-current="page"':''}>${icon(ic)}<span>${label}</span>${count?`<span class="nav-count">${count}</span>`:''}</a>`;
+  const mobileSections=[['dashboard','home','Home','#/'],['today','spark','Studia','#/today'],['reviews','repeat','Ripassi','#/reviews'],['control','list','Progressi','#/control']];
+  const menuSections=[['today','spark','Studia oggi','#/today'],['planning','calendar','Piano di studio','#/plan'],['learning','book','Impara da zero','#/learn'],['lab','target','Laboratorio a missioni','#/lab'],['reviews','repeat','Agenda dei ripassi','#/reviews'],['library','cards','Tutte le schede','#/library'],['control','list','Centro di controllo','#/control'],['settings','settings','Impostazioni e backup','#/settings']];
+  const mobileMenu=`<dialog id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-title"><div class="mobile-menu-heading"><div><p class="eyebrow">IL TUO SPAZIO DI STUDIO</p><h2 id="mobile-menu-title">Tutto a portata di mano</h2></div>${btn(icon('close'),'close-menu','aria-label="Chiudi navigazione"','icon-btn')}</div><div class="mobile-menu-content"><nav aria-label="Tutte le sezioni">${menuSections.map(([key,ic,label,path])=>`<a href="${path}" class="mobile-menu-link" ${section===key?'aria-current="page"':''}>${icon(ic)}<span>${label}</span>${icon('chevron')}</a>`).join('')}</nav><p class="nav-label">I QUATTRO ESAMI</p><nav aria-label="Materie">${catalog.subjects.map(s=>`<a href="#/subject/${esc(s.id)}" class="mobile-menu-link" ${section==='subject-'+s.id?'aria-current="page"':''}><span class="nav-subject-dot ${esc(s.accent)}"></span><span>${esc(s.name)}</span>${icon('chevron')}</a>`).join('')}</nav></div></dialog>`;
   const subjects=catalog.subjects.map(s=>`<a class="nav-link ${section==='subject-'+s.id?'active':''}" href="#/subject/${esc(s.id)}"><span class="nav-subject-dot ${esc(s.accent)}"></span><span>${esc(s.shortName||s.name)}</span></a>`).join('');
-  return `<div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">M<span class="brand-dot"></span></div><div><div class="brand-name">Magistrale</div><span class="brand-sub">FLASHCARDS</span></div></div><div class="nav-label">IL TUO SPAZIO</div>${nav('dashboard','Panoramica','home','#/')}${nav('reviews','Ripassi di oggi','repeat','#/reviews',stats(catalog.cards).due||'')}${nav('library','Tutte le schede','cards','#/library')}<div class="nav-label">INSEGNAMENTI</div>${subjects}<div class="nav-spacer"></div>${nav('settings','Impostazioni','settings','#/settings')}<div class="sidebar-bottom"><div class="session-box"><span>IL TUO OBIETTIVO</span><strong>Sessione invernale 2027</strong><p>Quattro materie, un percorso.<br>Un ripasso alla volta.</p></div><div class="sidebar-foot">Magistrale Flashcards · v1.0</div></div></aside>
-  <div class="main"><header class="topbar"><div class="breadcrumbs"><span>Il mio studio</span>${icon('chevron')}<strong>${esc(crumb)}</strong></div><div class="top-actions"><span class="pill-date">${icon('calendar')}${esc(todayDate())}</span>${btn(icon(settings.theme==='dark'?'sun':'moon'),'theme','aria-label="Cambia tema" title="Cambia tema"','icon-btn')}</div></header><main class="page" id="page">${isTemporaryStorage()?`<div class="note warning" style="margin-bottom:20px">${icon('alert')} Attenzione: archivio locale non disponibile. I progressi potrebbero andare persi chiudendo il browser.</div>`:''}${catalog.errors.length?`<div class="note warning" style="margin-bottom:20px"><strong>Alcuni capitoli non sono stati caricati:</strong> ${esc(catalog.errors.slice(0,3).join(' · '))}${catalog.errors.length>3?' …':''}</div>`:''}${content}<p class="footer-hint">Magistrale Flashcards · Studio consapevole, progressi misurabili. I tuoi dati restano su questo dispositivo.</p></main></div>
-  <nav class="mobile-bar" aria-label="Navigazione principale">${[['dashboard','home','Home','#/'],['reviews','repeat','Ripassi','#/reviews'],['library','cards','Schede','#/library'],['settings','settings','Opzioni','#/settings']].map(([key,ic,label,path])=>`<a class="mobile-item ${section===key?'active':''}" href="${path}">${icon(ic)}<span>${label}</span></a>`).join('')}</nav></div>`;
+  return `<a class="skip-link" href="#page" data-action="skip-content">Vai al contenuto</a><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">M<span class="brand-dot"></span></div><div><div class="brand-name">Magistrale</div><span class="brand-sub">FLASHCARDS</span></div></div><div class="nav-label">IL TUO SPAZIO</div>${nav('dashboard','Panoramica','home','#/')}${nav('today','Studia oggi','spark','#/today')}${nav('planning','Piano di studio','calendar','#/plan')}${nav('learning','Impara da zero','book','#/learn')}${nav('lab','Laboratorio','target','#/lab')}${nav('reviews','Agenda ripassi','repeat','#/reviews',currentAgenda().due||'')}${nav('library','Tutte le schede','cards','#/library')}${nav('control','Centro di controllo','list','#/control')}<div class="nav-label">INSEGNAMENTI</div>${subjects}<div class="nav-spacer"></div>${nav('settings','Impostazioni','settings','#/settings')}<div class="sidebar-bottom"><div class="session-box"><span>IL TUO OBIETTIVO</span><strong>Sessione invernale 2027</strong><p>Quattro materie, un percorso.<br>Un ripasso alla volta.</p></div><div class="sidebar-foot">Magistrale Flashcards · v1.0</div></div></aside>
+  <div class="main"><header class="topbar"><div class="breadcrumbs"><span>Il mio studio</span>${icon('chevron')}<strong>${esc(crumb)}</strong></div><div class="top-actions"><span class="pill-date">${icon('calendar')}${esc(todayDate())}</span>${btn(icon(settings.theme==='dark'?'sun':'moon'),'theme','aria-label="Cambia tema" title="Cambia tema"','icon-btn')}</div></header><main class="page" id="page" tabindex="-1">${isTemporaryStorage()?`<div class="note warning" style="margin-bottom:20px">${icon('alert')} Attenzione: archivio locale non disponibile. I progressi potrebbero andare persi chiudendo il browser.</div>`:''}${catalog.errors.length?`<div class="note warning" style="margin-bottom:20px"><strong>Alcuni capitoli non sono stati caricati:</strong> ${esc(catalog.errors.slice(0,3).join(' · '))}${catalog.errors.length>3?' …':''}</div>`:''}<div id="study-clock" class="study-clock">${clock.renderWidget()}</div>${content}<p class="footer-hint">Magistrale Flashcards · Studio consapevole, progressi misurabili. I tuoi dati restano su questo dispositivo.</p></main></div>
+  <nav class="mobile-bar" aria-label="Navigazione principale">${mobileSections.map(([key,ic,label,path])=>{
+    const active=section===key || ['learning','lab','subject','planning'].some(prefix=>section.startsWith(prefix)) && key==='today';
+    return `<a class="mobile-item ${active?'active':''}" href="${path}" ${active?'aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`;
+  }).join('')}<button type="button" class="mobile-item ${['library','settings'].includes(section)?'active':''}" data-action="open-menu" aria-label="Apri tutte le sezioni" aria-haspopup="dialog" aria-controls="mobile-menu">${icon('list')}<span>Menu</span></button></nav>${mobileMenu}</div>`;
 }
 function renderDashboard(){
   const all=stats(catalog.cards);
-  const hero = `<div class="hero"><div class="hero-content"><div class="eyebrow">IL TUO PERCORSO DI APPRENDIMENTO</div><h1>Ogni grande traguardo inizia da una domanda.</h1><p>Studia, richiama dalla memoria e ripassa al momento giusto. Tutte le materie, un unico spazio pensato per te.</p><div class="hero-cta">${all.due?btn(`Ripassa le ${all.due} schede di oggi ${icon('arrow')}`,'start','data-mode="due"','btn light'):all.total?btn(`Inizia a studiare ${icon('arrow')}`,'start','data-mode="new"','btn light'):link('#/settings',`Prepara il primo capitolo ${icon('arrow')}`,'btn light')}</div></div><div class="hero-art"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div><div class="spark">✦</div></div></div>`;
-  const metrics=[['Schede disponibili',all.total,'cards','Nei quattro insegnamenti'],['Schede affrontate',all.studied,'book',all.coverage+'% di copertura'],['Da ripassare oggi',all.due,'clock','Ripassi in scadenza'],['Consolidate',all.mastered,'check',all.mastery+'% di padronanza']];
+  const hero = `<div class="hero"><div class="hero-content"><div class="eyebrow">IL TUO PERCORSO DI APPRENDIMENTO</div><h1>Il tuo studio, un passo alla volta.</h1><p>Prima comprendi, poi richiama e metti alla prova quello che sai. Quattro esami, un percorso che riprende da dove eri rimasto.</p><div class="hero-cta">${link('#/today','Organizza lo studio '+icon('arrow'),'btn light')}${link('#/learn','Impara da zero','btn hero-secondary')}</div></div><div class="hero-art" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div><div class="spark">✦</div></div></div>`;
+  const metrics=[['Schede disponibili',all.total,'cards','Nei quattro insegnamenti'],['Flashcard valutate',all.studied,'book',all.coverage+'% di copertura'],['Ripassi in agenda',currentAgenda().due,'clock','Flashcard, studio guidato e missioni'],['Consolidate',all.mastered,'check',all.mastery+'% di padronanza']];
   const panels=metrics.map(([title,num,ic,sub])=>`<div class="stat-card"><div class="stat-top">${esc(title)}<div class="stat-icon">${icon(ic)}</div></div><div class="stat-number">${num}</div><div class="stat-desc">${esc(sub)}</div></div>`).join('');
   const subjects=catalog.subjects.map(s=>{
     const ch=subjectChapters(s.id);const ss=stats(subjectCards(s.id));
-    return `<a class="subject-card" href="#/subject/${esc(s.id)}"><div class="subject-top"><div class="subject-symbol ${esc(s.accent)}">${icon(s.icon)}</div><span class="tag">${esc(s.code)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'')}</p><div class="subject-metrics"><span><strong>${ch.length}</strong> capitoli</span><span><strong>${ss.total}</strong> flashcard</span><span><strong>${ss.due}</strong> da ripassare</span></div><div class="progress-label"><span>Copertura</span><strong>${ss.coverage}%</strong></div>${renderBar(ss.coverage,s.accent)}<div class="progress-label" style="margin-top:10px"><span>Padronanza verificata</span><strong>${ss.mastery}%</strong></div>${renderBar(ss.mastery,s.accent)}<div class="subject-footer"><span>${ss.total?'Apri il programma e continua':'In attesa del primo capitolo'}</span><span class="arrow">${icon('arrow')}</span></div></a>`;
+    return `<a class="subject-card" href="#/subject/${esc(s.id)}"><div class="subject-top"><div class="subject-symbol ${esc(s.accent)}">${icon(s.icon)}</div><span class="tag">${esc(s.code)}</span></div><h3>${esc(s.name)}</h3><span class="badge">${completionSummary(ch,settings).completed}/${ch.length} capitoli completati</span><p>${esc(s.description||'')}</p><div class="subject-metrics"><span><strong>${ch.length}</strong> capitoli</span><span><strong>${ss.total}</strong> flashcard</span><span><strong>${currentAgenda().bySubject[s.id]}</strong> ripassi in agenda</span></div><div class="progress-label"><span>Copertura flashcard</span><strong>${ss.coverage}%</strong></div>${renderBar(ss.coverage,s.accent)}<div class="progress-label" style="margin-top:10px"><span>Padronanza flashcard</span><strong>${ss.mastery}%</strong></div>${renderBar(ss.mastery,s.accent)}<div class="subject-footer"><span>${ss.total?'Apri il programma e continua':'In attesa del primo capitolo'}</span><span class="arrow">${icon('arrow')}</span></div></a>`;
   }).join('');
-  return layout(`${hero}<div class="stats-grid">${panels}</div><div class="section-heading"><div><h2>I tuoi insegnamenti</h2><p>Una panoramica dei quattro percorsi di studio.</p></div>${link('#/library','Esplora le schede '+icon('arrow'),'text-link')}</div><div class="subject-grid">${subjects}</div><div class="info-strip">${icon('info')}<div><strong>${all.total?'Come funziona il progresso':'I contenuti arriveranno dai tuoi manuali'}</strong><p>${all.total?'La copertura indica quante schede hai già valutato; la padronanza indica quante sono state consolidate con ripassi successivi. Sono misure diverse.':'Le quattro materie sono già configurate, ma non abbiamo aggiunto schede didattiche inventate. Carica un capitolo JSON validato o pubblicalo nel catalogo quando avrai fornito il relativo manuale.'}</p></div>${link('#/settings','Gestisci contenuti','text-link')}</div>`);
+  return layout(`${hero}<div class="completion-dashboard"><div><strong>Il tuo programma: ${completionSummary(catalog.chapters,settings).completed}/${catalog.chapters.length} capitoli completati</strong><p>Gestisci le spunte dei quattro esami su questo dispositivo.</p></div>${link('#/control','Centro di controllo '+icon('arrow'),'btn outline small')}</div><div class="stats-grid">${panels}</div><div class="section-heading"><div><h2>I tuoi insegnamenti</h2><p>Una panoramica dei quattro percorsi di studio.</p></div>${link('#/library','Esplora le schede '+icon('arrow'),'text-link')}</div><div class="subject-grid">${subjects}</div><div class="info-strip">${icon('info')}<div><strong>${all.total?'Come funziona il progresso':'I contenuti arriveranno dai tuoi manuali'}</strong><p>${all.total?'La copertura indica quante schede hai già valutato; la padronanza indica quante sono state consolidate con ripassi successivi. Sono misure diverse.':'Le quattro materie sono già configurate, ma non abbiamo aggiunto schede didattiche inventate. Carica un capitolo JSON validato o pubblicalo nel catalogo quando avrai fornito il relativo manuale.'}</p></div>${link('#/settings','Gestisci contenuti','text-link')}</div>`);
+}
+function renderControl(){
+  const total=completionSummary(catalog.chapters,settings);
+  const subjects=catalog.subjects.map(subject=>{
+    const chapters=subjectChapters(subject.id);
+    const progress=completionSummary(chapters,settings);
+    const next=chapters.find(ch=>!isChapterCompleted(settings,ch));
+    return `<section class="panel completion-subject" aria-labelledby="completion-title-${esc(subject.id)}">
+      <div class="completion-heading">
+        <label class="completion-check"><input type="checkbox" data-completion-subject="${esc(subject.id)}" ${progress.all?'checked':''} ${progress.partial?'data-partial="true"':''} ${!chapters.length?'disabled':''}>
+          <span><strong id="completion-title-${esc(subject.id)}">${esc(subject.name)}</strong><small>Intero esame completato · ${progress.completed}/${progress.total} capitoli</small></span>
+        </label>
+        ${next?link('#/subject/'+subject.id+'/chapter/'+next.id,'Prossimo capitolo '+icon('arrow'),'btn outline small'):'<span class="badge success">'+(progress.all?'Programma completato':'Nessun capitolo')+'</span>'}
+      </div>
+      ${renderBar(percent(progress.completed,progress.total),subject.accent)}
+      <ul class="completion-list">${chapters.map(ch=>`<li>
+        <label class="completion-check"><input type="checkbox" data-completion-chapter="${esc(ch.id)}" ${isChapterCompleted(settings,ch)?'checked':''}><span>${esc(ch.title)}${ch.local?'<small>Solo su questo dispositivo</small>':''}</span></label>
+        ${link('#/subject/'+subject.id+'/chapter/'+ch.id,'Apri','btn outline small')}
+      </li>`).join('')}</ul>
+    </section>`;
+  }).join('');
+  return layout(`<div class="eyebrow">IL PUNTO SUL TUO STUDIO</div><h1 class="page-title">Centro di controllo</h1>
+    <p class="page-subtitle">${total.completed}/${total.total} capitoli completati · Spunta ciò che hai già studiato, anche su un altro dispositivo.</p>
+    <div class="info-strip"><div><strong>Ricostruisci i progressi senza importare file</strong><p>Le spunte si salvano automaticamente in questo browser. Su un altro dispositivo puoi reimpostarle qui: non c’è sincronizzazione automatica. Puoi togliere una spunta in qualsiasi momento.</p><p>Il completamento è una tua indicazione sul programma: valutazioni, padronanza e ripassi delle flashcard restano indipendenti. I backup includono anche queste spunte.</p></div></div>
+    <div class="completion-overview">${subjects}</div>`,'control','Centro di controllo');
+}
+
+let savingCompletion=false;
+async function saveCompletion(target){
+  if(savingCompletion)return;
+  const chapterId=target.dataset.completionChapter;
+  const chapter=chapterId?catalog.chapters.find(ch=>ch.id===chapterId):null;
+  const subjectId=chapter?.subjectId||target.dataset.completionSubject;
+  const chapters=chapterId?(chapter?[chapter]:[]):subjectChapters(subjectId);
+  const focusAttribute=chapterId?'data-completion-chapter':'data-completion-subject';
+  const focusId=chapterId||subjectId;
+  savingCompletion=true;
+  const controls=[...root.querySelectorAll('[data-completion-chapter], [data-completion-subject]')];
+  controls.forEach(input=>input.disabled=true);
+  try{
+    const entry=completionRecord(settings,subjectId,chapters,target.checked);
+    await put('settings',entry);
+    settings[entry.key]=entry.value;
+    toast(target.checked?'Completamento salvato su questo dispositivo.':'Capitoli segnati come da completare.','success');
+  }catch(error){
+    toast('Completamento non salvato: '+error.message,'error');
+  }finally{
+    savingCompletion=false;
+    const restoreFocus=root.contains(target);
+    render();
+    if(restoreFocus)[...root.querySelectorAll(`[${focusAttribute}]`)].find(input=>input.getAttribute(focusAttribute)===focusId)?.focus({preventScroll:true});
+  }
 }
 function renderSubjectGraph(subjectId){
   const subject=getSub(subjectId);
@@ -135,6 +232,7 @@ function renderSubjectGraph(subjectId){
     <a class="top-back" href="${base}">${icon('back')} Torna alla materia</a>
     <h1 class="page-title">Grafo concettuale</h1>
     <p class="page-subtitle">${esc(subject.name)}</p>
+    <p class="graph-mobile-hint">Scegli un concetto per leggere i suoi collegamenti e aprire i capitoli.</p>
     <div class="subject-graph-layout">
       <nav class="subject-graph" aria-label="Concetti della materia">
         <svg class="subject-graph-edges" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
@@ -169,10 +267,10 @@ function renderSubject(id){
   const manualButton=manual?pdfLink(manual,'Manuale completo'):'';
   const list=chapters.length?`<div class="chapter-list">${chapters.map((ch,i)=>{
     const cstats=stats(ch.cards);
-    return `<div class="chapter-row"><span class="chapter-index">${esc(ch.id.match(/-c(\d+)$/)?.[1]||String(i+1).padStart(2,'0'))}</span><div class="chapter-main"><h3>${esc(ch.title)} ${ch.local?'<span class="badge info">Solo su questo dispositivo</span>':''}</h3><p>${!ch.cards.length&&hasReader(ch)?'Revisione e simulazioni dal manuale':`${ch.topics.length} argomenti · ${ch.cards.length} schede · ${cstats.coverage}% affrontate · ${cstats.due} ripassi`}</p></div><div class="chapter-actions study-chapter-actions">${link('#/subject/'+id+'/chapter/'+ch.id,'Apri capitolo','btn outline small')}${ch.cards.length?btn('Studia '+icon('arrow'),'start',`data-subject="${esc(id)}" data-chapter="${esc(ch.id)}" data-mode="all"`,'btn outline small'):''}</div></div>`;
+    return `<div class="chapter-row"><span class="chapter-index">${esc(ch.id.match(/-c(\d+)$/)?.[1]||String(i+1).padStart(2,'0'))}</span><div class="chapter-main"><h3>${esc(ch.title)} ${isChapterCompleted(settings,ch)?'<span class="badge success">Completato</span>':''} ${ch.local?'<span class="badge info">Solo su questo dispositivo</span>':''}</h3><p>${!ch.cards.length&&hasReader(ch)?'Revisione e simulazioni dal manuale':`${ch.topics.length} argomenti · ${ch.cards.length} schede · ${cstats.coverage}% affrontate · ${cstats.due} ripassi`}</p></div><div class="chapter-actions study-chapter-actions">${link('#/subject/'+id+'/chapter/'+ch.id,'Apri capitolo','btn outline small')}${ch.cards.length?btn('Studia '+icon('arrow'),'start',`data-subject="${esc(id)}" data-chapter="${esc(ch.id)}" data-mode="all"`,'btn outline small'):''}</div></div>`;
   }).join('')}</div>`:emptyView('book','Nessun capitolo disponibile','I capitoli verranno aggiunti progressivamente, dopo la verifica dei contenuti del manuale definitivo.',link('#/settings','Come aggiungere un capitolo','btn primary'));
   const counts=`<div class="detail-grid"><div class="detail-metric"><span>Schede totali</span><strong>${m.total}</strong></div><div class="detail-metric"><span>Affrontate</span><strong>${m.studied}</strong></div><div class="detail-metric"><span>Consolidate</span><strong>${m.mastered}</strong></div></div>`;
-  return layout(`<a class="top-back" href="#/">${icon('back')} Torna alla panoramica</a><div class="subject-banner"><div class="subject-symbol ${esc(s.accent)}">${icon(s.icon)}</div><div><div class="eyebrow">${esc(s.code)} · INSEGNAMENTO</div><h2>${esc(s.name)}</h2><p>${esc(s.description||'')} · ${chapters.length} capitoli disponibili</p></div><div class="banner-cta">${btn('Studia questa materia '+icon('arrow'),'start',`data-subject="${esc(s.id)}" data-mode="all"`,'btn primary')}</div></div>${counts}${mixedCases(chapters).length?`<section class="panel chapter-manual" aria-labelledby="mixed-title"><div><h2 id="mixed-title">Esercizi misti</h2><p>Tre casi di argomenti diversi per allenarti a scegliere il metodo.</p></div>${link('#/subject/'+id+'/mixed','Apri esercizi misti','btn primary')}</section>`:''}<div class="section-heading"><div><h2>Capitoli e argomenti</h2><p>Consulta il manuale e ripassa per argomento.</p></div><div class="page-header-actions study-chapter-actions">${Object.hasOwn(subjectGraphs,id)?link('#/subject/'+id+'/graph','Grafo concettuale','btn primary small'):''}${manualButton}${btn('Schede nuove','start',`data-subject="${esc(s.id)}" data-mode="new"`,'btn outline small')}${btn('Da ripassare','start',`data-subject="${esc(s.id)}" data-mode="due"`,'btn outline small')}</div></div>${list}`,`subject-${id}`,s.shortName||s.name);
+  return layout(`<a class="top-back" href="#/">${icon('back')} Torna alla panoramica</a><div class="subject-banner"><div class="subject-symbol ${esc(s.accent)}">${icon(s.icon)}</div><div><div class="eyebrow">${esc(s.code)} · INSEGNAMENTO</div><h2>${esc(s.name)}</h2><p>${esc(s.description||'')} · ${chapters.length} capitoli disponibili</p></div><div class="banner-cta">${btn('Studia questa materia '+icon('arrow'),'start',`data-subject="${esc(s.id)}" data-mode="all"`,'btn primary')}</div></div>${counts}${mixedCases(chapters).length?`<section class="panel chapter-manual" aria-labelledby="mixed-title"><div><h2 id="mixed-title">Esercizi misti</h2><p>Tre casi di argomenti diversi per allenarti a scegliere il metodo.</p></div>${link('#/subject/'+id+'/mixed','Apri esercizi misti','btn primary')}</section>`:''}<div class="section-heading"><div><h2>Capitoli e argomenti</h2><p>Consulta il manuale e ripassa per argomento. ${link('#/control','Gestisci completamento','text-link')}</p></div><div class="page-header-actions study-chapter-actions">${Object.hasOwn(subjectGraphs,id)?link('#/subject/'+id+'/graph','Grafo concettuale','btn primary small'):''}${manualButton}${btn('Schede nuove','start',`data-subject="${esc(s.id)}" data-mode="new"`,'btn outline small')}${btn('Da ripassare','start',`data-subject="${esc(s.id)}" data-mode="due"`,'btn outline small')}</div></div>${list}`,`subject-${id}`,s.shortName||s.name);
 }
 
 function pdfLink(url,label){
@@ -202,7 +300,7 @@ function renderChapter(subjectId, chapterId){
 
   return layout(`
     <a class="top-back" href="${esc(subjectPath)}">${icon('back')} ${esc(subject.name)}</a>
-    <h1 class="page-title">${esc(chapter.title)}</h1>
+    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
     <p class="page-subtitle">${!chapter.cards.length&&hasReader(chapter)?'Revisione e simulazioni dal manuale':`${chapter.topics.length} argomenti · ${chapter.cards.length} flashcard`}</p>
     ${manual?`<section class="panel chapter-manual" aria-labelledby="chapter-manual-title">
       <div><h2 id="chapter-manual-title">Manuale</h2><p>${manual.first===manual.last?`Pagina PDF ${manual.first}`:`Pagine PDF ${manual.first}–${manual.last}`}</p></div>
@@ -224,6 +322,7 @@ function readerBlock(block){
     const url=new URL('../content/readers/'+encodeURIComponent(block.pageImage),import.meta.url);
     return `<div class="reader-page">
       <div class="reader-page-controls">${btn('Ingrandisci pagina','zoom-page','aria-pressed="false" aria-controls="reader-page-image"','btn outline small')}</div>
+      <p class="reader-page-hint mini-label" role="status" hidden>Pagina ingrandita: scorri orizzontalmente per leggerla.</p>
       <div class="reader-page-viewport" id="reader-page-image" tabindex="0" role="region" aria-label="Pagina del manuale">
         <img src="${esc(url.href)}" alt="${esc(block.alt)}" decoding="async">
       </div>
@@ -288,7 +387,7 @@ function renderReader(subjectId,chapterId,mode,sectionId){
   }
   const page=(content)=>layout(`
     <a class="top-back" href="${path}">${icon('back')} Torna al capitolo</a>
-    <h1 class="page-title">${esc(chapter.title)}</h1>
+    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
     <nav class="reader-nav" aria-label="Modalità di consultazione">
       ${link(readPath,readingLabel,map?'btn outline':'btn primary')}
       ${link(mapPath,'Mappa concettuale',map?'btn primary':'btn outline')}
@@ -358,7 +457,7 @@ function renderReader(subjectId,chapterId,mode,sectionId){
 
 function emptyView(ic,title,description,action=''){return `<div class="empty"><div class="empty-icon">${icon(ic)}</div><h3>${esc(title)}</h3><p>${esc(description)}</p>${action}</div>`;}
 function errorView(message){return `<div class="error-panel">${icon('alert')} ${esc(message)}. ${link('#/','Torna alla home','text-link')}</div>`;}
-function renderReviews(){
+function renderFlashcardReviews(){
   const today=localDay();const due=catalog.cards.filter(c=>isDue(reviews[c.id],today));
   const dueSubjects=catalog.subjects.map(s=>{const arr=due.filter(c=>c.subjectId===s.id);return `<div class="chapter-row"><div class="subject-symbol ${esc(s.accent)}" style="width:40px;height:40px">${icon(s.icon)}</div><div class="chapter-main"><h3>${esc(s.name)}</h3><p>${arr.length} schede da ripassare</p></div>${btn('Ripassa '+icon('arrow'),'start',`data-subject="${esc(s.id)}" data-mode="due"`,'btn small outline')}</div>`;}).join('');
   return layout(`<div class="eyebrow">RIPETIZIONE DILAZIONATA</div><h1 class="page-title">I ripassi di oggi</h1><p class="page-subtitle">Le schede in scadenza vengono calcolate dalle tue valutazioni. Quelle incerte ritornano prima, quelle ben conosciute a intervalli maggiori.</p><div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:610px"><div class="stat-card"><div class="stat-top">Pronte per il ripasso ${icon('clock')}</div><div class="stat-number">${due.length}</div><div class="stat-desc">In tutte le materie</div></div><div class="stat-card"><div class="stat-top">Schede consolidate ${icon('check')}</div><div class="stat-number">${stats(catalog.cards).mastered}</div><div class="stat-desc">Progresso verificato</div></div></div><div class="section-heading"><h2>Ripassi per materia</h2>${due.length?btn('Ripassa tutte '+icon('arrow'),'start','data-mode="due"','btn primary'):''}</div><div class="chapter-list">${dueSubjects}</div><div class="info-strip">${icon('info')}<div><strong>Un ripasso alla volta</strong><p>Mostrare la risposta non equivale a conoscere la scheda. Solo la tua autovalutazione aggiorna l'intervallo di ripetizione.</p></div></div>`,'reviews','Ripassi');
@@ -380,7 +479,7 @@ function renderLibrary(){
   const topics=chapters.filter(ch=>!f.chapter||ch.id===f.chapter).flatMap(ch=>ch.topics.map(t=>({...t,chapterId:ch.id})));
   const data=libraryData();
   const opts=(items,selected,placeholder)=>`<option value="">${esc(placeholder)}</option>${items.map(([val,name])=>`<option value="${esc(val)}" ${selected===val?'selected':''}>${esc(name)}</option>`).join('')}`;
-  const table=data.length?`<div class="panel scroll-x"><table class="card-table"><thead><tr><th>Domanda</th><th>Materia e capitolo</th><th>Stato</th><th></th></tr></thead><tbody>${data.slice(0,200).map(c=>{
+  const table=data.length?`<div class="panel scroll-x"><table class="card-table" role="table" aria-label="Schede del catalogo"><thead><tr><th>Domanda</th><th>Materia e capitolo</th><th>Stato</th><th></th></tr></thead><tbody>${data.slice(0,200).map(c=>{
     const state=reviewState(reviews[c.id]);const sub=getSub(c.subjectId);
     const stateNames={new:'Nuova',learning:'In apprendimento',due:'Da ripassare',mastered:'Consolidata'};
     return `<tr><td><strong>${esc(c.question)}</strong><div class="mini-label" style="margin-top:5px">${esc(c.topicTitle)}</div></td><td>${esc(sub?.shortName||c.subjectId)}<div class="mini-label">${esc(c.chapterTitle)}</div></td><td><span class="badge ${state==='mastered'?'success':state==='due'?'warning':''}">${esc(stateNames[state])}</span></td><td>${btn(icon('arrow'),'start',`data-card="${esc(c.id)}" aria-label="Studia scheda"`,'icon-btn')}</td></tr>`;
@@ -414,13 +513,14 @@ function renderCardBody(card,revealed){
   return `<div class="flashcard">${header}<div class="flashcard-body"><div class="eyebrow" style="margin:0 0 13px">DOMANDA TEORICA</div><h2 class="flashcard-question">${esc(card.question)}</h2><p class="flashcard-hint">${revealed?'Confronta mentalmente ciò che hai ricordato con la risposta.':'Richiama dalla memoria: definizioni, collegamenti e un esempio, se pertinente.'}</p>${answer}</div>${footer}</div>`;
 }
 function renderStudy(){
-  if(!session)return layout(emptyView('cards','Sessione non disponibile','La sessione attiva non viene conservata dopo un aggiornamento della pagina. I ripassi già valutati, invece, sono salvati.',link('#/library','Scegli le flashcard','btn primary')),'library','Studio');
+  const section=session?.chapterReturn==='#/reviews'?'reviews':'library';
+  if(!session)return layout(emptyView('cards','Sessione non disponibile','La sessione attiva non viene conservata dopo un aggiornamento della pagina. I ripassi già valutati, invece, sono salvati.',link('#/library','Scegli le flashcard','btn primary')),section,'Studio');
   if(session.index>=session.cards.length){
-    return layout(`<div class="study-shell">${emptyView('check','Sessione completata!',`Hai valutato ${session.answered} schede. Le nuove date di ripasso sono state aggiornate; puoi riprendere da una materia o controllare i ripassi di oggi.`,link(session.chapterReturn||'#/',session.chapterReturn?'Torna al capitolo':'Vai alla panoramica','btn primary')+' '+link('#/reviews','Visualizza i ripassi','btn outline'))}</div>`,'library','Fine sessione');
+    return layout(`<div class="study-shell">${emptyView('check','Sessione completata!',`Hai valutato ${session.answered} schede. Le nuove date di ripasso sono state aggiornate; puoi riprendere da una materia o controllare i ripassi di oggi.`,link(session.chapterReturn||'#/',session.chapterReturn?'Torna al capitolo':'Vai alla panoramica','btn primary')+' '+link('#/reviews','Visualizza i ripassi','btn outline'))}</div>`,section,'Fine sessione');
   }
   const card=catalog.cards.find(c=>c.id===session.cards[session.index]);if(!card){session.index++;return renderStudy();}
   const progress=percent(session.index,session.cards.length);
-  return layout(`<div class="study-shell"><div class="study-header"><div class="study-heading"><button class="top-back" data-action="end" type="button">${icon('back')} Esci dalla sessione</button><h1 class="page-title" style="font-size:22px;margin-top:11px">Un concetto alla volta.</h1></div><div class="session-progress">Scheda ${session.index+1} di ${session.cards.length}</div></div><div class="study-progress-bar"><span style="width:${progress}%"></span></div>${renderCardBody(card,session.revealed)}<div class="study-navigation"><span class="mini-label">${esc(card.chapterTitle)}</span>${btn('Salta per ora '+icon('arrow'),'skip','','btn outline small')}</div></div>`,'library','Sessione di studio');
+  return layout(`<div class="study-shell"><div class="study-header"><div class="study-heading"><button class="top-back" data-action="end" type="button">${icon('back')} Esci dalla sessione</button><h1 class="page-title" style="font-size:22px;margin-top:11px">Un concetto alla volta.</h1></div><div class="session-progress">Scheda ${session.index+1} di ${session.cards.length}</div></div><div class="study-progress-bar"><span style="width:${progress}%"></span></div>${renderCardBody(card,session.revealed)}<div class="study-navigation"><span class="mini-label">${esc(card.chapterTitle)}</span>${btn('Salta per ora '+icon('arrow'),'skip','','btn outline small')}</div></div>`,section,'Sessione di studio');
 }
 function renderSettings(){
   const local=catalog.chapters.filter(ch=>ch.local);
@@ -568,15 +668,29 @@ async function saveVerification(result){
 
 function render(){
   if(!catalog)return;
+  agendaCache=null;
   const {segments}=routeParts();const section=segments[0]||'dashboard';
   const [,subjectId,subjectView,chapterId,chapterView,sectionId]=segments;
   const view=section==='subject' && subjectView==='chapter' && ['read','map'].includes(chapterView)
     ? renderReader(subjectId,chapterId,chapterView,sectionId)
+    : section==='plan'?planning.renderOverview()
+    : section==='lab'?(segments[1]==='session'?lab.renderSession():lab.renderOverview(segments[1]))
+    : section==='learn'?(segments[2]?learning.renderLesson(segments[1],segments[2],segments[3]):learning.renderOverview(segments[1]))
+    : section==='today'?(segments[1]==='session'?guided.renderSession():guided.renderOverview())
     : section==='subject' && subjectView==='graph'?renderSubjectGraph(subjectId)
     : section==='subject' && subjectView==='mixed'?renderVerification(subjectId,undefined,true)
     : section==='subject' && subjectView==='chapter' && chapterView==='verify'?renderVerification(subjectId,chapterId)
-    : section==='dashboard'?renderDashboard():section==='subject'?(segments[2]==='chapter'?renderChapter(segments[1],segments[3]):renderSubject(segments[1])):section==='reviews'?renderReviews():section==='library'?renderLibrary():section==='study'?renderStudy():section==='settings'?renderSettings():layout(errorView('Pagina non trovata'),'dashboard','Errore');
+    : section==='dashboard'?renderDashboard():section==='subject'?(segments[2]==='chapter'?renderChapter(segments[1],segments[3]):renderSubject(segments[1])):section==='reviews'?(segments[1]==='flashcards'?renderFlashcardReviews():agenda.renderOverview()):section==='library'?renderLibrary():section==='study'?renderStudy():section==='control'?renderControl():section==='settings'?renderSettings():layout(errorView('Pagina non trovata'),'dashboard','Errore');
   root.innerHTML=view;
+  clock.checkContext();
+  for(const selector of ['.agenda-days [aria-pressed="true"]','.learning-phases [aria-current="step"]']){
+    const active=root.querySelector(selector);
+    if(active){
+      const strip=active.parentElement;
+      strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
+    }
+  }
+  root.querySelectorAll('input[data-partial]').forEach(input=>input.indeterminate=true);
   document.documentElement.dataset.theme=settings.theme;
   document.body.classList.toggle('dark',settings.theme==='dark');
   renderMathIfNeeded();
@@ -622,7 +736,7 @@ async function handleBackupUpload(input){
     const overwrite=$('#overwrite-import')?.checked||false;
     if(overwrite&&!confirm('Stai per sovrascrivere i progressi locali che hanno lo stesso ID. Confermi?'))return;
     const result=await importBackup(raw,{overwrite});
-    await refreshFromStorage();render();toast(`Backup importato: ${result.added} aggiunti, ${result.overwritten} sostituiti, ${result.skipped} preservati.`,'success');
+    await refreshFromStorage();await clock.restore();render();toast(`Backup importato: ${result.added} aggiunti, ${result.overwritten} sostituiti, ${result.skipped} preservati.`,'success');
   }catch(error){toast('Importazione fallita: '+error.message,'error');}
 }
 async function handleChapterUpload(input){
@@ -652,10 +766,33 @@ function redrawFilter(key,value){
   render();
 }
 root.addEventListener('click',async event=>{
+  if(event.target.matches('dialog.mobile-menu')){
+    const bounds=event.target.getBoundingClientRect();
+    if(event.clientX<bounds.left || event.clientX>bounds.right || event.clientY<bounds.top || event.clientY>bounds.bottom)event.target.close();
+    return;
+  }
   const control=event.target.closest('[data-action]');if(!control)return;
   const action=control.dataset.action;
   try{
-    if(action==='verify-start'){
+    if(action.startsWith('clock-')){
+      await clock.handleAction(action);
+    }else if(action.startsWith('plan-')){
+      await planning.handleAction(action);
+    }else if(action.startsWith('agenda-')){
+      await agenda.handleAction(action,control.dataset);
+    }else if(action==='open-menu'){
+      $('#mobile-menu')?.showModal();
+    }else if(action==='close-menu'){
+      $('#mobile-menu')?.close();
+    }else if(action==='skip-content'){
+      event.preventDefault();$('#page')?.focus();
+    }else if(action.startsWith('lab-')){
+      await lab.handleAction(action,control.dataset);
+    }else if(action.startsWith('learning-')){
+      await learning.handleAction(action,control.dataset);
+    }else if(action.startsWith('guided-')){
+      await guided.handleAction(action,control.dataset.rating,control.dataset.path);
+    }else if(action==='verify-start'){
       startVerification(control.dataset.retry==='true');
     }else if(action==='verify-reveal'){
       if(verificationSession){
@@ -669,6 +806,8 @@ root.addEventListener('click',async event=>{
       if(!viewport)return;
       const enlarged=viewport.classList.toggle('is-enlarged');
       control.setAttribute('aria-pressed',String(enlarged));
+      control.textContent=enlarged?'Adatta allo schermo':'Ingrandisci pagina';
+      viewport.closest('.reader-page')?.querySelector('.reader-page-hint')?.toggleAttribute('hidden',!enlarged);
       if(!enlarged)viewport.scrollLeft=0;
     }else if(action==='theme'){
       settings.theme=settings.theme==='dark'?'light':'dark';await put('settings',{key:'theme',value:settings.theme});render();
@@ -698,14 +837,22 @@ root.addEventListener('click',async event=>{
   }catch(error){console.error(error);toast(error.message,'error');}
 });
 let searchTimer=null;
-root.addEventListener('change',event=>{
+root.addEventListener('change',async event=>{
   const target=event.target;
+  if(planning.handleInput(target))return;
+  if(target.dataset.agendaFilter){agenda.handleChange(target);return;}
+  if(target.matches('[data-lab-format], [data-lab-field], [data-lab-check]')){await lab.handleChange(target);return;}
+  if(target.matches('[data-guided-option], [data-guided-answer], [data-guided-check]')){await guided.handleChange(target);return;}
+  if(target.matches('[data-completion-chapter], [data-completion-subject]')){saveCompletion(target);return;}
   if(target.id==='backup-file'){handleBackupUpload(target);return;}
   if(target.id==='chapter-file'){handleChapterUpload(target);return;}
   if(target.dataset.filter)redrawFilter(target.dataset.filter,target.value);
 });
 root.addEventListener('input',event=>{
   const t=event.target;
+  if(planning.handleInput(t))return;
+  if(lab.handleInput(t))return;
+  if(guided.handleInput(t))return;
   if(t.dataset.verifyField && verificationSession){
     verificationSession[t.dataset.verifyField]=t.value;return;
   }
@@ -724,13 +871,32 @@ window.addEventListener('hashchange',event=>{
   render();
   if(focusNode)root.querySelector('.subject-graph-node[aria-current="true"]')?.focus({preventScroll:true});
   if(focusDetail)root.querySelector('#subject-graph-detail-title')?.focus();
-  if(!insideGraph)window.scrollTo(0,0);
+  if(!insideGraph){
+    window.scrollTo(0,0);
+    const heading=root.querySelector('.page-title, h1') || root.querySelector('#page');
+    heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
+  }
 });
+
+function updateKeyboardLayout(){
+  const viewport=window.visualViewport;
+  const editing=document.activeElement?.matches('textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select');
+  document.body.classList.toggle('keyboard-open',Boolean(editing && viewport && window.innerHeight-viewport.height>150));
+}
+window.visualViewport?.addEventListener('resize',updateKeyboardLayout);
+window.addEventListener('focus',()=>{
+  if(catalog&&agendaCache?.today!==localDay())render();
+});
+root.addEventListener('focusin',updateKeyboardLayout);
+root.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboardLayout));
+window.addEventListener('blur',()=>clock.checkContext(true));
+window.addEventListener('pagehide',()=>clock.checkContext(true));
+document.addEventListener?.('visibilitychange',()=>clock.checkContext(document.visibilityState==='hidden'));
 
 (async()=>{
   try{
     await initDatabase();
     published=await loadPublishedCatalog();
-    await refreshFromStorage();render();
+    await refreshFromStorage();await clock.restore();render();
   }catch(error){console.error(error);root.innerHTML=`<div class="loading-screen"><div class="error-panel"><h2>Impossibile avviare l'applicazione</h2><p>${esc(error.message)}</p><p>Avvia un server web locale oppure pubblica i file su GitHub Pages. L'apertura diretta tramite <code>file://</code> potrebbe bloccare il caricamento dei JSON.</p></div></div>`;}
 })();
