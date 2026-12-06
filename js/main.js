@@ -1,4 +1,5 @@
 import {subjectGraphs} from './subject-graphs.js';
+import {cdgSectionDestination,migrateCdgProgress} from './cdg-reorganization.js';
 import {createGuidedStudy} from './guided-view.js';
 import {createLearning} from './learning-view.js';
 import {createLab} from './lab-view.js';
@@ -12,7 +13,7 @@ import {hasReader, loadReader, readerState} from './reader.js';
 import {chapterManual, subjectManual} from './manuals.js';
 import {loadPublishedCatalog, combineCatalog, validateChapter} from './catalog.js';
 import {localDay, scoreReview, summaryFor, reviewState, isDue, isDifficult, isMastered, RATINGS} from './scheduler.js';
-import {initDatabase, isTemporaryStorage, getAll, put, remove, exportBackup, importBackup} from './db.js';
+import {initDatabase, isTemporaryStorage, getAll, put, putBatch, remove, exportBackup, importBackup} from './db.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (value='') => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -671,6 +672,14 @@ function render(){
   agendaCache=null;
   const {segments}=routeParts();const section=segments[0]||'dashboard';
   const [,subjectId,subjectView,chapterId,chapterView,sectionId]=segments;
+  const oldChapter=section==='learn'?segments[2]:section==='subject'&&subjectView==='chapter'?chapterId:null;
+  let oldSection=section==='learn'?segments[3]:sectionId;
+  try{oldSection=decodeURIComponent(oldSection || '').replace(/^section:/,'');}catch{oldSection='';}
+  const destination=cdgSectionDestination(oldChapter,oldSection);
+  if(destination!==oldChapter){
+    segments[section==='learn'?2:3]=destination;
+    window.location.replace('#/'+segments.join('/'));return;
+  }
   const view=section==='subject' && subjectView==='chapter' && ['read','map'].includes(chapterView)
     ? renderReader(subjectId,chapterId,chapterView,sectionId)
     : section==='plan'?planning.renderOverview()
@@ -712,6 +721,11 @@ async function refreshFromStorage(){
   const [r,h,s,l]=await Promise.all(['reviews','history','settings','localChapters'].map(getAll));
   reviews=Object.fromEntries(r.map(x=>[x.id,x]));history=h;settings={theme:'light',...Object.fromEntries(s.map(x=>[x.key,x.value]))};localChapters=l;
   catalog=combineCatalog(published,localChapters.map(x=>x.data));
+  const migration=migrateCdgProgress(settings,catalog,reviews);
+  await putBatch('settings',migration.settings);
+  await putBatch('reviews',migration.reviews);
+  for(const entry of migration.settings)settings[entry.key]=entry.value;
+  for(const entry of migration.reviews)reviews[entry.id]=entry;
 }
 async function doRate(rating){
   if(!session||!session.revealed)return;

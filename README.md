@@ -29,6 +29,27 @@ Il catalogo contiene i capitoli e le flashcard delle quattro materie; i manuali 
 
 ## Scelte tecniche
 
+Il 6 dicembre 2026 sono stati riordinati PDF e percorsi dei primi tre capitoli di
+Controllo di Gestione: lettura del bilancio in coda al capitolo 2, informazioni
+per il management in coda al capitolo 3, teoria prima delle verifiche. La nuova
+paginazione è 2–11 per il capitolo 1, 12–21 per il 2 e 22–28 per il 3; il manuale
+ha 220 pagine. Fonti delle schede, indice PDF e riferimenti dei casi applicativi
+sono aggiornati. Gli ID delle schede e delle sezioni sono conservati; alla
+riapertura vengono trasferiti i progressi delle sezioni spostate e aggiornati i
+metadati dei ripassi, senza cambiare scadenze o valutazioni. Le spunte manuali
+restano come impostate dall'utente. I vecchi link alle sezioni spostate vengono
+reindirizzati. La [mappa di provenienza](docs/CDG_RIORDINO_MAP.json) documenta i
+frammenti originali e la nuova collocazione.
+
+Per riprodurre il PDF occorre l'originale da 217 pagine della revisione `b9ea974`,
+Python con PyMuPDF e i font Calibri di Windows. Eseguire
+`python scripts/reorganize-cdg.py --source ORIGINALE.pdf --output NUOVO.pdf --map MAPPA.json`.
+Il programma conserva testo e grafici vettoriali, controlla il contenuto testuale
+(numeri inclusi, salvo i nuovi numeri di sezione) e ricostruisce i segnalibri.
+`python scripts/update-cdg-content.py --map MAPPA.json --revision b9ea974` aggiorna
+i JSON e gli ancoraggi dei casi partendo dalla stessa revisione originale.
+Non applicare il riordino nuovamente al PDF già riorganizzato.
+
 | Componente | Scelta | Motivo |
 |---|---|---|
 | Frontend | HTML + CSS + JavaScript ES Modules | Nessuna build, nessun framework e nessuna dipendenza obbligatoria |

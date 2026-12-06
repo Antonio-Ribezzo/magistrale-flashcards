@@ -27,7 +27,7 @@ function requestStore(store,mode,runner){
   return new Promise((resolve,reject)=>{
     const tx=database.transaction(store,mode);const os=tx.objectStore(store);
     let result;
-    try {result=runner(os);} catch(error){reject(error);return;}
+    try {result=runner(os);} catch(error){tx.abort();reject(error);return;}
     if(result && typeof result.onsuccess!=='undefined' && mode === 'readonly') {
       result.onsuccess=()=>resolve(result.result);
       result.onerror=()=>reject(result.error);
@@ -52,6 +52,15 @@ export function remove(store,key){
   if(!STORES.includes(store))throw new Error('Archivio non valido');
   if(temporary){fallback[store].delete(key);return Promise.resolve();}
   return requestStore(store,'readwrite',os=>os.delete(key)).then(()=>undefined);
+}
+export function putBatch(store,entries){
+  if(!STORES.includes(store))throw new Error('Archivio non valido');
+  if(!entries.length)return Promise.resolve();
+  if(temporary){
+    for(const entry of entries)fallback[store].set(store==='settings'?entry.key:entry.id,structuredClone(entry));
+    return Promise.resolve();
+  }
+  return requestStore(store,'readwrite',os=>{for(const entry of entries)os.put(entry);});
 }
 export async function exportBackup(){
   const [reviews,history,settings,localChapters]=await Promise.all(STORES.map(getAll));

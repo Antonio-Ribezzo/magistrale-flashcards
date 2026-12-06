@@ -1,5 +1,16 @@
 # Verifica delle lezioni — versione 1.0
 
+Aggiornamento del 6 dicembre 2026: il riordino dei primi tre capitoli CDG porta
+il relativo PDF da 217 a 220 pagine, senza modificare il totale delle schede o
+delle sezioni. Le 17 sezioni e le 45 schede spostate sono associate ai capitoli
+corretti, con ID conservati. Nel capitolo 3 la numerazione 3.1–3.12 segue ora
+teoria, casi, qualità dell'informazione, approfondimenti, verifica e raccordo.
+La verifica è stata estesa a migrazione dei progressi, vecchi collegamenti,
+scritture atomiche e riferimenti di pagina. Il testo del PDF ricomposto è
+controllato rispetto all'originale anche nei numeri; il rendering del corpo
+delle 191 pagine successive alla pagina originale 26 è identico pixel per pixel.
+I seguenti conteggi descrivono il controllo originario del 5 dicembre.
+
 Verifica del 5 dicembre 2026 sul materiale presente nel repository. La verifica
 serve a chiudere la prima versione dell'applicazione; non costituisce una
 certificazione scientifica dei manuali o una previsione degli esiti d'esame.

@@ -191,6 +191,25 @@ try{
     results.push(await capture('lab-mobile'));
   }
   if(process.argv.includes('--full')){
+    await evaluate(`(async()=>{
+      const {putBatch,put,getAll}=await import('./js/db.js');
+      const chapter=await(await fetch('./content/subjects/cdg/02-capitolo.json')).json();
+      const card=chapter.cards.find(card=>card.topicId==='cdg-c01-t15');
+      await putBatch('settings',[{key:'learning:cdg-c01',value:{subjectId:'cdg',unitIds:['section:bilancio'],currentUnitId:'section:bilancio',units:{'section:bilancio':{phase:'recap',completedAt:'2026-12-05',seenCards:[card.id],workUnits:4}}}}]);
+      await put('reviews',{id:card.id,subjectId:'cdg',chapterId:'cdg-c01',topicId:card.topicId,attempts:2,dueOn:'2027-01-01',interval:7});
+      try{await putBatch('settings',[{key:'cdg-batch-rollback',value:true},{value:'invalid without key'}]);throw new Error('Invalid batch accepted');}catch(error){if(error.message==='Invalid batch accepted')throw error;}
+      if((await getAll('settings')).some(record=>record.key==='cdg-batch-rollback'))throw new Error('Batch write was not rolled back');
+    })()`);
+    await call('Page.reload',{ignoreCache:true});
+    await waitFor("Boolean(document.querySelector('#page'))");
+    await call('Page.navigate',{url:origin+'/#/learn/cdg/cdg-c01/section%3Abilancio'});
+    await waitFor("location.hash==='#/learn/cdg/cdg-c02/section%3Abilancio' && Boolean(document.querySelector('.learning-lesson'))");
+    const migrated=await evaluate(`(async()=>{const {getAll}=await import('./js/db.js');const settings=Object.fromEntries((await getAll('settings')).map(entry=>[entry.key,entry.value]));const reviews=await getAll('reviews');return {source:settings['learning:cdg-c01'],target:settings['learning:cdg-c02'],review:reviews.find(r=>r.id===settings['learning:cdg-c02'].units['section:bilancio'].seenCards[0])};})()`);
+    if(migrated.source.units['section:bilancio']||!migrated.target.units['section:bilancio'].completedAt||migrated.review.chapterId!=='cdg-c02'||migrated.review.attempts!==2||migrated.review.dueOn!=='2027-01-01')throw new Error('CDG progress migration changed study history');
+    results.push(await capture('cdg-moved-progress'));
+    await call('Page.navigate',{url:origin+'/#/subject/cdg/chapter/cdg-c01/read/3-a'});
+    await waitFor("location.hash==='#/subject/cdg/chapter/cdg-c03/read/3-a' && Boolean(document.querySelector('.reader-article'))");
+    results.push(await capture('cdg-reader-redirect'));
     for(const width of [320,390,768,1024,1440]){
       for(const [name,route] of [['today','#/today'],['plan','#/plan'],['agenda','#/reviews'],['control','#/control'],['library','#/library'],['settings','#/settings'],['subject','#/subject/mca'],['chapter','#/subject/cyber/chapter/cyber-c01'],['graph','#/subject/cdg/graph'],['map','#/subject/si/chapter/si-c01/map'],['lab','#/lab']]){
         await navigate(route,width,900);
