@@ -108,7 +108,7 @@ export function createLearning({getCatalog,getSettings,put,layout,esc,rich,btn,l
     return shell(`<p class="page-subtitle">${summary.completed}/${summary.total} sezioni affrontate · Sezione ${index+1}/${units.length}</p>
       ${summary.completed===summary.total?`<div class="note"><div><p>Hai affrontato tutte le sezioni di questo capitolo. Il percorso resta disponibile per rileggere.</p>${nextChapter?link(chapterPath(nextChapter),'Impara il capitolo successivo','btn primary small'):link('#/learn/'+subjectId,'Torna al programma','btn outline small')}</div></div>`:''}
       <div class="reader-layout"><details class="panel reader-index"><summary>Tutte le sezioni del capitolo</summary><nav aria-label="Indice delle lezioni"><ul>${units.map(u=>`<li>${link(unitPath(chapter,u),(saved.units[u.unitId]?.completedAt?'✓ ':'')+esc(u.title),u===unit?'text-link learning-current':'text-link')}</li>`).join('')}</ul></nav></details>
-      <article class="panel learning-lesson"><ol class="learning-phases" aria-label="Passaggi della lezione">${LEARNING_PHASES.filter(phase=>phase!=='example'||examples.length).map(phase=>`<li ${phase===step.phase?'aria-current="step"':''}>${phase==='concept'&&step.examplesInline?'Concetti ed esempi':phaseNames[LEARNING_PHASES.indexOf(phase)]}</li>`).join('')}</ol>${content}
+      <article class="panel learning-lesson"><ol class="learning-phases" aria-label="Passaggi della lezione">${LEARNING_PHASES.filter(phase=>phase!=='example'||examples.length).map(phase=>`<li ${phase===step.phase?'aria-current="step"':''}>${phase==='concept'&&step.examplesInline?'Concetti ed esempi':phaseNames[LEARNING_PHASES.indexOf(phase)]}</li>`).join('')}</ol><div class="learning-content" tabindex="-1">${content}</div>
         <div class="reader-nav learning-navigation">${step.phase!=='orient'?btn('Indietro','learning-back'):''}
         ${step.phase==='recap'?btn(step.completedAt?'Sezione affrontata: continua':'Segna la sezione come affrontata e continua','learning-finish',summary.completed===summary.total?'disabled':'','btn primary'):btn(step.phase==='orient'?'Comincia dalla spiegazione':step.phase==='concept'?'Ho letto: continua':step.phase==='example' && step.exampleIndex+1<examples.length?'Mostra il passaggio successivo':step.phase==='practice'?'Vai al riepilogo':'Continua','learning-next','','btn primary')}</div>
         <p class="mini-label">Il punto si salva ad ogni passaggio, solo in questo browser.</p>${source}
@@ -133,8 +133,7 @@ export function createLearning({getCatalog,getSettings,put,layout,esc,rich,btn,l
       if(window.location.hash===origin && action==='learning-finish' && next.currentUnitId!==unit.unitId){
         window.location.hash=unitPath(chapter,units.find(u=>u.unitId===next.currentUnitId));
       }
-      render();
-      if(window.location.hash===origin && action!=='learning-choose' && action!=='learning-aid')window.scrollTo(0,0);
+      render(window.location.hash===origin&&!['learning-choose','learning-aid'].includes(action)?{readingTarget:next.units[unit.unitId]?.phase==='example'&&state.units[unit.unitId]?.phase==='example'?'.learning-example:last-child':'.learning-content'}:undefined);
     }catch(error){toast('Lezione non salvata: '+error.message,'error');}
     finally{busy=false;}
   }

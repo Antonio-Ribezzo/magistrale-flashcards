@@ -190,6 +190,11 @@ Il manuale resta la fonte principale: la sezione del lettore è affiancata alle
 attività, con un collegamento sempre disponibile alla pagina del PDF originale.
 Su mobile testo e attività sono disposti in verticale, con pulsanti per passare
 dall'uno all'altra; il materiale rimane consultabile anche durante l'esercizio.
+I passaggi successivi aprono il nuovo contenuto nell'area di lettura, sotto
+l'intestazione fissa, senza riportare ogni volta al titolo e all'indice della
+pagina. Le interazioni nello stesso contenuto conservano posizione, riquadri
+scorrevoli, ingrandimenti e dettagli aperti. I pulsanti espliciti per raggiungere
+la fonte o l'attività continuano a spostarsi al punto richiesto.
 
 Il percorso è **Leggi → Esplora con aiuto → Ricomponi → Concludi**:
 

@@ -128,9 +128,7 @@ export function createLab({getCatalog,getSettings,put,layout,esc,rich,btn,link,r
         format=action==='lab-retry'?'retry':'mixed';
         window.location.hash=action==='lab-retry'?'#/lab/'+subjectId:destination;
       }
-      render();
-      if(window.location.hash===origin && !['lab-method','lab-move'].includes(action))window.scrollTo(0,0);
-      if(action==='lab-reveal')(document.getElementById('lab-feedback') || document.getElementById('lab-followup'))?.focus();
+      render(window.location.hash===origin&&!['lab-method','lab-move'].includes(action)?{readingTarget:action==='lab-reveal'?(data().active?.phase==='followup'?'#lab-followup':'#lab-feedback'):'.guided-activity'}:undefined);
       if(action==='lab-move')document.querySelector(`[data-lab-part="${movedPart}"]`)?.focus({preventScroll:true});
       if(action==='lab-method')document.querySelector('[data-action="lab-method"][aria-pressed="true"]')?.focus({preventScroll:true});
     }catch(error){toast('Missione non salvata: '+error.message,'error');}

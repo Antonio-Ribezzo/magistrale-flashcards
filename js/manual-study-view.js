@@ -15,7 +15,11 @@ export function createManualStudy({getCatalog,getSettings,getLocation=()=>window
   function watch(chapter,retry=false){
     if(watching.has(chapter.id))return;
     watching.add(chapter.id);
-    loadReader(chapter.id,{retry})?.finally(()=>{watching.delete(chapter.id);if(getLocation().startsWith('#/manual'))render();});
+    loadReader(chapter.id,{retry})?.finally(()=>{
+      watching.delete(chapter.id);
+      const [,mode,subject,id]=getLocation().split('/');
+      if(mode==='manual'&&(id===chapter.id||!id&&(!subject||subject===chapter.subjectId)))render();
+    });
   }
   function renderOverview(subjectId){
     context=null;
@@ -92,7 +96,7 @@ export function createManualStudy({getCatalog,getSettings,getLocation=()=>window
       body=`<h2>Chiudi la sezione, conserva il riferimento</h2><p>Hai letto ${esc(section.title)} e hai avuto a disposizione esempi e aiuti collegati al testo. Se un punto è poco chiaro, torna alla fonte prima di continuare.</p><p>“Sezione affrontata” indica primo studio, non padronanza verificata. I ripassi restano separati.</p>${sourceButton}<div class="reader-nav">${btn(step.completedAt?'Continua nel manuale':'Ho studiato questa sezione: continua','manual-finish','','btn primary')}${link('#/reviews','Agenda dei ripassi','btn outline')}</div>${completed===sections.length&&nextChapter?link(path(nextChapter),'Apri il capitolo successivo','btn outline'):''}`;
     }
     const nav=step.phase==='read'?'':`<div class="reader-nav manual-navigation">${btn('Indietro','manual-back')}${step.phase!=='recap'?btn(step.phase==='explore'?'Passa alla ricomposizione':'Ho confrontato: continua','manual-next','','btn primary'):''}</div>`;
-    return shell(`${progress}<nav class="reader-nav manual-toolbar" aria-label="Fonte e attività">${source?`<a class="btn outline" href="${esc(source)}" target="_blank" rel="noopener">PDF originale${section.pageReference==='chapter'?' · inizio capitolo':''}${pages?' · pp. '+pages:''} (nuova scheda)</a>`:''}${btn('Vai all’attività','manual-focus','','btn outline')}</nav><details class="panel manual-index"><summary>Indice completo del capitolo</summary><nav aria-label="Sezioni del manuale"><ol>${sections.map(s=>`<li>${link(path(chapter,s),(learned['section:'+s.id]?.completedAt?'✓ ':'')+(s.sourceRole==='summary'?'Riepilogo · ':'')+esc(s.title),'text-link')}${s===section?' <span class="mini-label">· sezione attuale</span>':''}</li>`).join('')}</ol></nav></details><div class="manual-study-layout"><section id="manual-source" class="panel manual-source" tabindex="-1" aria-label="Testo della sezione del manuale"><div class="manual-source-heading"><span class="badge">${section.sourceRole==='summary'?'Riepilogo tematico · confronta con il PDF':'Fonte principale · manuale'}</span><h2>${esc(section.title)}</h2>${pages?`<p class="mini-label">${section.pageReference==='chapter'?'Intervallo del capitolo (riferimento ampio)':'Pagine PDF'} ${pages}</p>`:''}</div><div class="manual-source-body">${section.blocks.map((block,index)=>`<div class="manual-source-block" data-manual-block="${index}">${readerBlock(block)}</div>`).join('')}</div></section><article id="manual-activity" class="panel manual-activity" tabindex="-1"><ol class="learning-phases" aria-label="Passaggi della lettura accompagnata">${MANUAL_PHASES.map((phase,index)=>`<li ${phase===step.phase?'aria-current="step"':''}>${labels[index]}</li>`).join('')}</ol>${body}${nav}<p class="mini-label">Il punto e le attività si salvano solo in questo browser.</p></article></div>`);
+    return shell(`${progress}<nav class="reader-nav manual-toolbar" aria-label="Fonte e attività">${source?`<a class="btn outline" href="${esc(source)}" target="_blank" rel="noopener">PDF originale${section.pageReference==='chapter'?' · inizio capitolo':''}${pages?' · pp. '+pages:''} (nuova scheda)</a>`:''}${btn('Vai all’attività','manual-focus','','btn outline')}</nav><details class="panel manual-index"><summary>Indice completo del capitolo</summary><nav aria-label="Sezioni del manuale"><ol>${sections.map(s=>`<li>${link(path(chapter,s),(learned['section:'+s.id]?.completedAt?'✓ ':'')+(s.sourceRole==='summary'?'Riepilogo · ':'')+esc(s.title),'text-link')}${s===section?' <span class="mini-label">· sezione attuale</span>':''}</li>`).join('')}</ol></nav></details><div class="manual-study-layout"><section id="manual-source" class="panel manual-source" tabindex="-1" aria-label="Testo della sezione del manuale"><div class="manual-source-heading"><span class="badge">${section.sourceRole==='summary'?'Riepilogo tematico · confronta con il PDF':'Fonte principale · manuale'}</span><h2>${esc(section.title)}</h2>${pages?`<p class="mini-label">${section.pageReference==='chapter'?'Intervallo del capitolo (riferimento ampio)':'Pagine PDF'} ${pages}</p>`:''}</div><div class="manual-source-body">${section.blocks.map((block,index)=>`<div class="manual-source-block" data-manual-block="${index}">${readerBlock(block)}</div>`).join('')}</div></section><article id="manual-activity" class="panel manual-activity" tabindex="-1"><ol class="learning-phases" aria-label="Passaggi della lettura accompagnata">${MANUAL_PHASES.map((phase,index)=>`<li ${phase===step.phase?'aria-current="step"':''}>${labels[index]}</li>`).join('')}</ol><div class="manual-activity-content" tabindex="-1">${body}</div>${nav}<p class="mini-label">Il punto e le attività si salvano solo in questo browser.</p></article></div>`);
   }
   function persist(action,attributes={},snapshot=context){
     if(!snapshot)return Promise.resolve();
@@ -128,9 +132,10 @@ export function createManualStudy({getCatalog,getSettings,getLocation=()=>window
       if(getLocation()!==origin)return;
       if(action==='manual-finish'){
         const next=manualState(getSettings(),snapshot.chapter.id).currentSectionId;
-        if(next!==snapshot.section.id){setLocation(path(snapshot.chapter,{id:next}));render();focus('manual-source');return;}
+        if(next!==snapshot.section.id){setLocation(path(snapshot.chapter,{id:next}));render({readingTarget:'.manual-source-body'});return;}
       }
-      render();if(!['manual-choose','manual-practice-choose','manual-reveal','manual-reset','manual-worked-start'].includes(action))focus(manualStep(manualState(getSettings(),snapshot.chapter.id),snapshot.section).phase==='read'?'manual-source':'manual-activity');
+      const inline=['manual-choose','manual-practice-choose','manual-reveal','manual-reset','manual-worked-start'].includes(action);
+      render(inline?undefined:{readingTarget:manualStep(manualState(getSettings(),snapshot.chapter.id),snapshot.section).phase==='read'?'.manual-source-body':'.manual-activity-content'});
     }catch(error){toast('Studio non salvato: '+error.message,'error');}
     finally{busy=false;}
   }

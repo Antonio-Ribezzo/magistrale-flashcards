@@ -204,9 +204,7 @@ export function createGuidedStudy({getCatalog,getSettings,getAgenda,put,layout,e
         Object.assign(saved.active,{phase:upcoming?(upcoming.mode==='learn'?'learn':'question'):'question',answer:'',hinted:false,checks:[],assisted:upcoming?.mode==='learn'});
         await persist(upcoming?saved:stopGuidedSession(saved));
       }
-      render();
-      window.scrollTo(0,0);
-      if(action==='guided-reveal')document.getElementById('guided-feedback')?.focus();
+      render(['guided-hint'].includes(action)?undefined:{readingTarget:action==='guided-reveal'?'#guided-feedback':'.guided-activity'});
     }catch(error){toast('Sessione non aggiornata: '+error.message,'error');}
     finally{busy=false;}
   }

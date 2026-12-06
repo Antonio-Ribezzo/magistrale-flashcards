@@ -1,3 +1,4 @@
+import {readingRouteTarget,captureReadingViewport,restoreReadingViewport} from './reading-position.js';
 import {subjectGraphs} from './subject-graphs.js';
 import {cdgSectionDestination,migrateCdgProgress} from './cdg-reorganization.js';
 import {createGuidedStudy} from './guided-view.js';
@@ -10,7 +11,7 @@ import {createPlanning} from './planning-view.js';
 import {createStudyClock} from './study-time.js';
 import {isChapterCompleted, completionSummary, completionRecord} from './completion.js';
 import {canVerify, latestVerificationAttempts, makeVerification, mixedCases, pickMixedCases, verificationCriteria, verificationKinds} from './verification.js';
-import {hasReader, loadReader, readerState} from './reader.js';
+import {hasReader, loadReader, readerState, readerImageRatio} from './reader.js';
 import {chapterManual, subjectManual} from './manuals.js';
 import {loadPublishedCatalog, combineCatalog, validateChapter} from './catalog.js';
 import {localDay, scoreReview, summaryFor, reviewState, isDue, isDifficult, isMastered, RATINGS} from './scheduler.js';
@@ -323,12 +324,13 @@ function renderChapter(subjectId, chapterId){
 
 function readerBlock(block){
   if(block.pageImage){
-    const url=new URL('../content/readers/'+encodeURIComponent(block.pageImage),import.meta.url);
+    const url=new URL('../content/readers/'+encodeURIComponent(block.pageImage),import.meta.url),ratio=readerImageRatio(block.pageImage);
+    const dimensions=ratio?`width="1200" height="${Math.round(1200/ratio)}"`:'';
     return `<div class="reader-page">
       <div class="reader-page-controls">${btn('Ingrandisci pagina','zoom-page','aria-pressed="false" aria-controls="reader-page-image"','btn outline small')}</div>
       <p class="reader-page-hint mini-label" role="status" hidden>Pagina ingrandita: scorri orizzontalmente per leggerla.</p>
       <div class="reader-page-viewport" id="reader-page-image" tabindex="0" role="region" aria-label="Pagina del manuale">
-        <img src="${esc(url.href)}" alt="${esc(block.alt)}" decoding="async">
+        <img src="${esc(url.href)}" alt="${esc(block.alt)}" ${dimensions} decoding="async">
       </div>
     </div>`;
   }
@@ -645,8 +647,7 @@ function startVerification(retry){
   const items=mixed?pickMixedCases(mixedCases(chapters),attempts,retry):makeVerification(chapter,readerState(chapterId)?.data,attempts,retry);
   if(!items.length)return;
   verificationSession={route:window.location.hash,chapterId,items,index:0,completed:[],revealed:false,answer:'',confidence:'',note:''};
-  render();
-  window.scrollTo(0,0);
+  render({readingTarget:'.verification-panel'});
 }
 
 async function saveVerification(result){
@@ -663,15 +664,21 @@ async function saveVerification(result){
     active.completed.push({item,attempt});
     Object.assign(active,{index:active.index+1,revealed:false,answer:'',confidence:'',note:''});
     if(window.location.hash===active.route){
-      render();window.scrollTo(0,0);
+      render({readingTarget:'.verification-panel'});
     }
   }finally{
     active.saving=false;
   }
 }
 
-function render(){
+let renderedRoute=null,pendingReadingTarget=null;
+function render(options={}){
   if(!catalog)return;
+  const currentRoute=window.location.hash;
+  if(pendingReadingTarget?.route!==currentRoute)pendingReadingTarget=null;
+  const target=options?.readingTarget || readingRouteTarget(renderedRoute || '',currentRoute);
+  if(target)pendingReadingTarget={route:currentRoute,target};
+  const position=captureReadingViewport(root,window,{target:pendingReadingTarget?.target,preserve:renderedRoute===currentRoute});
   agendaCache=null;
   const {segments}=routeParts();const section=segments[0]||'dashboard';
   const [,subjectId,subjectView,chapterId,chapterView,sectionId]=segments;
@@ -707,6 +714,9 @@ function render(){
   document.documentElement.dataset.theme=settings.theme;
   document.body.classList.toggle('dark',settings.theme==='dark');
   renderMathIfNeeded();
+  restoreReadingViewport(position,root,window);
+  renderedRoute=currentRoute;
+  if(pendingReadingTarget&&root.querySelector(pendingReadingTarget.target))pendingReadingTarget=null;
 }
 let mathPromise=null;
 function renderMathIfNeeded(){
@@ -738,7 +748,7 @@ async function doRate(rating){
   const next=scoreReview(old,rating);
   const entry={id:`${card.id}:${Date.now()}:${Math.random().toString(36).slice(2,10)}`,cardId:card.id,subjectId:card.subjectId,chapterId:card.chapterId,rating,at:next.lastReviewedAt,dueOn:next.dueOn};
   try {await put('reviews',next);await put('history',entry);}catch(error){toast('Impossibile salvare il ripasso: '+error.message,'error');return;}
-  reviews[card.id]=next;history.push(entry);session.answered++;session.index++;session.revealed=false;render();window.scrollTo(0,0);
+  reviews[card.id]=next;history.push(entry);session.answered++;session.index++;session.revealed=false;render({readingTarget:'.flashcard'});
 }
 async function updateDifficult(cardId){
   const card=catalog.cards.find(c=>c.id===cardId);if(!card)return;
@@ -840,7 +850,7 @@ root.addEventListener('click',async event=>{
     }else if(action==='rate'){
       await doRate(Number(control.dataset.rating));
     }else if(action==='skip'){
-      if(session){session.index++;session.revealed=false;render();window.scrollTo(0,0);}
+      if(session){session.index++;session.revealed=false;render({readingTarget:'.flashcard'});}
     }else if(action==='end'){
       if(session&&session.index<session.cards.length&&!confirm('Uscire dalla sessione? Le valutazioni già effettuate sono salvate.'))return;
       const destination=session?.chapterReturn||'#/library';
@@ -893,7 +903,7 @@ window.addEventListener('hashchange',event=>{
   render();
   if(focusNode)root.querySelector('.subject-graph-node[aria-current="true"]')?.focus({preventScroll:true});
   if(focusDetail)root.querySelector('#subject-graph-detail-title')?.focus();
-  if(!insideGraph){
+  if(!insideGraph&&!readingRouteTarget(new URL(event.oldURL).hash,window.location.hash)){
     window.scrollTo(0,0);
     const heading=root.querySelector('.page-title, h1') || root.querySelector('#page');
     heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});

@@ -192,6 +192,62 @@ try{
     await waitFor("location.hash==='#/lab' && !document.querySelector('#mobile-menu[open]')");
     results.push(await capture('lab-mobile'));
   }
+  if(process.argv.includes('--scroll')){
+    await evaluate(`(async()=>{const {remove}=await import('./js/db.js');for(const key of ['manual-study:mca-c01','manual-study:si-c07','learning:cyber-c01'])await remove('settings',key);})()`);
+    await call('Page.reload',{ignoreCache:true});
+    await waitFor("Boolean(document.querySelector('#page'))");
+    const readingVisible=async selector=>{
+      await settle();
+      const state=await evaluate(`(()=>{const target=document.querySelector(${JSON.stringify(selector)});return {y:scrollY,top:target?.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom,height:innerHeight,max:document.documentElement.scrollHeight-innerHeight};})()`);
+      if(state.y<80||state.top<state.header+8||(state.top>state.height/3+8&&!(state.y>=state.max-2&&state.top<state.height-100)))throw new Error('Reading position lost: '+selector+' '+JSON.stringify(state));
+    };
+    await navigate('#/manual/mca/mca-c01/l2-9',1440);
+    await evaluate("document.querySelector('.manual-source-body').scrollTop=220");
+    await tap('[data-action="manual-read"]');
+    await readingVisible('.manual-activity-content');
+    if(!await evaluate("document.querySelector('.manual-source-body').scrollTop>=200"))throw new Error('Manual source scrollbar reset');
+    await tap('[data-action="manual-next"]');
+    await readingVisible('.manual-activity-content');
+    results.push(await capture('scroll-manual-desktop'));
+    await tap('[data-action="manual-next"]');
+    await tap('[data-action="manual-finish"]');
+    await waitFor("!location.hash.endsWith('/l2-9')");
+    await readingVisible('.manual-source-body');
+    results.push(await capture('scroll-next-section'));
+    await navigate('#/manual/si/si-c07/p-97',320);
+    await tap('[data-action="zoom-page"]');
+    await evaluate("document.querySelector('.reader-page-viewport').scrollLeft=120");
+    await tap('[data-action="manual-read"]');
+    await readingVisible('.manual-activity-content');
+    if(!await evaluate("document.querySelector('.reader-page-viewport').classList.contains('is-enlarged')&&document.querySelector('.reader-page-viewport').scrollLeft>=100"))throw new Error('Page zoom/position reset');
+    await tap('[data-action="manual-zoom"]');
+    await evaluate("document.querySelector('.manual-crop-scroll').scrollLeft=100");
+    await tap('[data-action="manual-activity"][data-index="1"]');
+    if(!await evaluate("document.querySelector('.manual-crop-scroll').classList.contains('is-enlarged')&&document.querySelector('.manual-crop-scroll').scrollLeft>=90"))throw new Error('Segment zoom reset');
+    await readingVisible('.manual-activity-content');
+    results.push(await capture('scroll-reading-mobile'));
+    const tableIndex=await evaluate("[...document.querySelectorAll('[data-action=manual-activity]')].find(button=>button.textContent.startsWith('Tabella')).dataset.index");
+    await tap('[data-action="manual-activity"][data-index="'+tableIndex+'"]');
+    await evaluate("document.querySelector('.manual-index').open=true;document.querySelector('[data-action=manual-choose]').scrollIntoView({block:'center',behavior:'instant'})");
+    await settle();
+    const choiceY=await evaluate('scrollY');
+    await tap('[data-action="manual-choose"]');
+    if(!await evaluate(`Math.abs(scrollY-${choiceY})<3&&document.querySelector('.manual-index').open`))throw new Error('Inline choice moved the reading position or closed the index');
+    results.push(await capture('scroll-inline-choice'));
+    await navigate('#/learn/cyber/cyber-c01/section%3Ap-15',320);
+    for(let i=0;i<4;i++){
+      await tap('[data-action="learning-next"]');
+      await readingVisible('.learning-content');
+    }
+    results.push(await capture('scroll-learning-mobile'));
+    await navigate('#/subject/cdg/chapter/cdg-c01/read/3',320);
+    await waitFor("Boolean(document.querySelector('.reader-article'))");
+    const next=await evaluate("[...document.querySelectorAll('.reader-article a')].find(a=>a.textContent==='Sezione successiva').getAttribute('href')");
+    await tap('.reader-article a[href="'+next+'"]');
+    await waitFor(`location.hash===${JSON.stringify(next)}`);
+    await readingVisible('.reader-article');
+    results.push(await capture('scroll-reader-next-mobile'));
+  }
   if(process.argv.includes('--full')||process.argv.includes('--manual')){
     await evaluate(`(async()=>{const {remove}=await import('./js/db.js');for(const id of ['cdg-c01','cdg-c02','cdg-c03','mca-c01','cyber-c01','si-c07'])await remove('settings','manual-study:'+id);})()`);
     await call('Page.reload',{ignoreCache:true});

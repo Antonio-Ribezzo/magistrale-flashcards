@@ -1,5 +1,16 @@
 # Verifica delle lezioni — versione 1.0
 
+Correzione della continuità di lettura: avanzamento delle lezioni e delle sezioni,
+manuale, studio guidato, laboratorio, flashcard e verifiche non riportano più
+automaticamente al titolo della pagina. Il nuovo contenuto viene raggiunto
+nell'area di studio; le interazioni locali conservano scorrimento, ingrandimenti
+e dettagli aperti. Il caricamento delle pagine immagine riserva lo spazio in
+anticipo e i capitoli caricati in background non ridisegnano un'altra lezione.
+Validazione: 88 test automatici, 19 controlli browser mirati su mobile/desktop
+e 159 controlli di regressione superati. Il comando aggiuntivo è
+`node scripts/browser-review.mjs --scroll --contrast`, con il consueto server
+locale e il profilo Chrome isolato.
+
 Estensione del 6 dicembre 2026: **Studio dal manuale** è disponibile anche per
 Marketing, Cybersecurity e Sistemi Informativi. Sono conservati i blocchi delle
 1.300 sezioni preesistenti. A Cybersecurity sono aggiunte tutte le 253 pagine

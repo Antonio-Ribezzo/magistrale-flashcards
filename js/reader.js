@@ -13,6 +13,11 @@ const readers = new Map(readerRanges.flatMap(({subject, first, last}) =>
 ));
 
 const loaded = new Map();
+const imageRatios = new Map();
+
+export function readerImageRatio(filename) {
+  return imageRatios.get(filename);
+}
 
 export function hasReader(chapter) {
   return !chapter.local && readers.has(chapter.id);
@@ -35,6 +40,10 @@ export function loadReader(chapterId, {retry=false} = {}) {
     })
     .then(data => {
       state.data = data;
+      for (const section of data.sections || []) {
+        if (!(section.pageRatio > 0)) continue;
+        for (const block of section.blocks || []) if (block.pageImage) imageRatios.set(block.pageImage, section.pageRatio);
+      }
     })
     .catch(() => {
       state.failed = true;
