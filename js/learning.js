@@ -18,8 +18,21 @@ export function unitWorkload(unit){
 }
 
 export function learningProgress(settings) {
-  return Object.fromEntries(Object.entries(settings).filter(([key,value])=>
+  const progress=Object.fromEntries(Object.entries(settings).filter(([key,value])=>
     key.startsWith('learning:') && value && typeof value==='object').map(([key,value])=>[key.slice(9),value]));
+  for(const [key,manual] of Object.entries(settings)){
+    if(!key.startsWith('manual-study:cdg-')||!manual?.sections)continue;
+    const id=key.slice('manual-study:'.length),previous=progress[id] || {subjectId:'cdg',units:{}};
+    const units={...previous.units};
+    for(const [sectionId,step] of Object.entries(manual.sections))if(step.completedAt){
+      const unitId='section:'+sectionId,old=units[unitId] || {};
+      units[unitId]={phase:'recap',...old,completedAt:old.completedAt || step.completedAt,workUnits:old.workUnits || step.workUnits || 1};
+    }
+    units['manual:seen']={seenCards:[...new Set([...(previous.units?.['manual:seen']?.seenCards || []),...(manual.readyCards || [])])]};
+    progress[id]={...previous,units,unitIds:[...new Set([...(manual.sectionIds || []).map(section=>'section:'+section),...(previous.unitIds || [])])],
+      lastStudiedAt:[previous.lastStudiedAt,manual.lastStudiedAt].filter(Boolean).sort().at(-1)};
+  }
+  return progress;
 }
 
 export function learningUnits(chapter, reader) {
@@ -73,7 +86,7 @@ export function learningActivity(unit) {
 }
 
 export function learningState(settings, chapter) {
-  const saved=settings[learningKey(chapter.id)];
+  const saved=learningProgress(settings)[chapter.id];
   return {subjectId:chapter.subjectId,units:{},currentUnitId:null,
     ...(saved && typeof saved==='object'?structuredClone(saved):{})};
 }

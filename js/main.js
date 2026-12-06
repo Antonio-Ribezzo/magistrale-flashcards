@@ -2,6 +2,7 @@ import {subjectGraphs} from './subject-graphs.js';
 import {cdgSectionDestination,migrateCdgProgress} from './cdg-reorganization.js';
 import {createGuidedStudy} from './guided-view.js';
 import {createLearning} from './learning-view.js';
+import {createManualStudy} from './manual-study-view.js';
 import {createLab} from './lab-view.js';
 import {reviewAgenda} from './agenda.js';
 import {createAgenda} from './agenda-view.js';
@@ -76,6 +77,7 @@ let agendaCache=null;
 function currentAgenda(){if(!agendaCache||agendaCache.today!==localDay())agendaCache=reviewAgenda(catalog,reviews,settings);return agendaCache;}
 const guided=createGuidedStudy({getCatalog:()=>catalog,getSettings:()=>settings,getAgenda:currentAgenda,put,layout,esc,rich,btn,link,render,toast});
 const learning=createLearning({getCatalog:()=>catalog,getSettings:()=>settings,put,layout,esc,rich,btn,link,readerBlock,render,toast});
+const manualStudy=createManualStudy({getCatalog:()=>catalog,getSettings:()=>settings,getLocation:()=>window.location.hash,put,layout,esc,rich,btn,link,readerBlock,render,toast});
 const lab=createLab({getCatalog:()=>catalog,getSettings:()=>settings,put,layout,esc,rich,btn,link,render,toast});
 const agenda=createAgenda({getCatalog:()=>catalog,getSettings:()=>settings,getAgenda:currentAgenda,
   getFlashcardSession:()=>session,startFlashcards:(cards,subject)=>{
@@ -97,6 +99,7 @@ function routeParts(){
 }
 function getStudyContext(){
   const {segments}=routeParts();
+  if(segments[0]==='manual'&&segments[2])return manualStudy.getStudyContext();
   if(segments[0]==='learn'&&segments[2]){
     const context=learning.getStudyContext();
     return context?.chapterId===segments[2]?context:null;
@@ -123,13 +126,13 @@ function toast(message,type='info'){
 function layout(content,section='dashboard',crumb='Panoramica'){
   const nav=(key,label,ic,route,count='')=>`<a class="nav-link ${section===key?'active':''}" href="${route}" ${section===key?'aria-current="page"':''}>${icon(ic)}<span>${label}</span>${count?`<span class="nav-count">${count}</span>`:''}</a>`;
   const mobileSections=[['dashboard','home','Home','#/'],['today','spark','Studia','#/today'],['reviews','repeat','Ripassi','#/reviews'],['control','list','Progressi','#/control']];
-  const menuSections=[['today','spark','Studia oggi','#/today'],['planning','calendar','Piano di studio','#/plan'],['learning','book','Impara da zero','#/learn'],['lab','target','Laboratorio a missioni','#/lab'],['reviews','repeat','Agenda dei ripassi','#/reviews'],['library','cards','Tutte le schede','#/library'],['control','list','Centro di controllo','#/control'],['settings','settings','Impostazioni e backup','#/settings']];
+  const menuSections=[['today','spark','Studia oggi','#/today'],['planning','calendar','Piano di studio','#/plan'],['manual','book','Studio dal manuale - CDG','#/manual/cdg'],['learning','book','Impara da zero','#/learn'],['lab','target','Laboratorio a missioni','#/lab'],['reviews','repeat','Agenda dei ripassi','#/reviews'],['library','cards','Tutte le schede','#/library'],['control','list','Centro di controllo','#/control'],['settings','settings','Impostazioni e backup','#/settings']];
   const mobileMenu=`<dialog id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-title"><div class="mobile-menu-heading"><div><p class="eyebrow">IL TUO SPAZIO DI STUDIO</p><h2 id="mobile-menu-title">Tutto a portata di mano</h2></div>${btn(icon('close'),'close-menu','aria-label="Chiudi navigazione"','icon-btn')}</div><div class="mobile-menu-content"><nav aria-label="Tutte le sezioni">${menuSections.map(([key,ic,label,path])=>`<a href="${path}" class="mobile-menu-link" ${section===key?'aria-current="page"':''}>${icon(ic)}<span>${label}</span>${icon('chevron')}</a>`).join('')}</nav><p class="nav-label">I QUATTRO ESAMI</p><nav aria-label="Materie">${catalog.subjects.map(s=>`<a href="#/subject/${esc(s.id)}" class="mobile-menu-link" ${section==='subject-'+s.id?'aria-current="page"':''}><span class="nav-subject-dot ${esc(s.accent)}"></span><span>${esc(s.name)}</span>${icon('chevron')}</a>`).join('')}</nav></div></dialog>`;
   const subjects=catalog.subjects.map(s=>`<a class="nav-link ${section==='subject-'+s.id?'active':''}" href="#/subject/${esc(s.id)}"><span class="nav-subject-dot ${esc(s.accent)}"></span><span>${esc(s.shortName||s.name)}</span></a>`).join('');
-  return `<a class="skip-link" href="#page" data-action="skip-content">Vai al contenuto</a><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">M<span class="brand-dot"></span></div><div><div class="brand-name">Magistrale</div><span class="brand-sub">FLASHCARDS</span></div></div><div class="nav-label">IL TUO SPAZIO</div>${nav('dashboard','Panoramica','home','#/')}${nav('today','Studia oggi','spark','#/today')}${nav('planning','Piano di studio','calendar','#/plan')}${nav('learning','Impara da zero','book','#/learn')}${nav('lab','Laboratorio','target','#/lab')}${nav('reviews','Agenda ripassi','repeat','#/reviews',currentAgenda().due||'')}${nav('library','Tutte le schede','cards','#/library')}${nav('control','Centro di controllo','list','#/control')}<div class="nav-label">INSEGNAMENTI</div>${subjects}<div class="nav-spacer"></div>${nav('settings','Impostazioni','settings','#/settings')}<div class="sidebar-bottom"><div class="session-box"><span>IL TUO OBIETTIVO</span><strong>Sessione invernale 2027</strong><p>Quattro materie, un percorso.<br>Un ripasso alla volta.</p></div><div class="sidebar-foot">Magistrale Flashcards · v1.0</div></div></aside>
+  return `<a class="skip-link" href="#page" data-action="skip-content">Vai al contenuto</a><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">M<span class="brand-dot"></span></div><div><div class="brand-name">Magistrale</div><span class="brand-sub">FLASHCARDS</span></div></div><div class="nav-label">IL TUO SPAZIO</div>${nav('dashboard','Panoramica','home','#/')}${nav('today','Studia oggi','spark','#/today')}${nav('planning','Piano di studio','calendar','#/plan')}${nav('manual','Studio dal manuale','book','#/manual/cdg')}${nav('learning','Impara da zero','book','#/learn')}${nav('lab','Laboratorio','target','#/lab')}${nav('reviews','Agenda ripassi','repeat','#/reviews',currentAgenda().due||'')}${nav('library','Tutte le schede','cards','#/library')}${nav('control','Centro di controllo','list','#/control')}<div class="nav-label">INSEGNAMENTI</div>${subjects}<div class="nav-spacer"></div>${nav('settings','Impostazioni','settings','#/settings')}<div class="sidebar-bottom"><div class="session-box"><span>IL TUO OBIETTIVO</span><strong>Sessione invernale 2027</strong><p>Quattro materie, un percorso.<br>Un ripasso alla volta.</p></div><div class="sidebar-foot">Magistrale Flashcards · v1.0</div></div></aside>
   <div class="main"><header class="topbar"><div class="breadcrumbs"><span>Il mio studio</span>${icon('chevron')}<strong>${esc(crumb)}</strong></div><div class="top-actions"><span class="pill-date">${icon('calendar')}${esc(todayDate())}</span>${btn(icon(settings.theme==='dark'?'sun':'moon'),'theme','aria-label="Cambia tema" title="Cambia tema"','icon-btn')}</div></header><main class="page" id="page" tabindex="-1">${isTemporaryStorage()?`<div class="note warning" style="margin-bottom:20px">${icon('alert')} Attenzione: archivio locale non disponibile. I progressi potrebbero andare persi chiudendo il browser.</div>`:''}${catalog.errors.length?`<div class="note warning" style="margin-bottom:20px"><strong>Alcuni capitoli non sono stati caricati:</strong> ${esc(catalog.errors.slice(0,3).join(' · '))}${catalog.errors.length>3?' …':''}</div>`:''}<div id="study-clock" class="study-clock">${clock.renderWidget()}</div>${content}<p class="footer-hint">Magistrale Flashcards · Studio consapevole, progressi misurabili. I tuoi dati restano su questo dispositivo.</p></main></div>
   <nav class="mobile-bar" aria-label="Navigazione principale">${mobileSections.map(([key,ic,label,path])=>{
-    const active=section===key || ['learning','lab','subject','planning'].some(prefix=>section.startsWith(prefix)) && key==='today';
+    const active=section===key || ['learning','lab','subject','planning','manual'].some(prefix=>section.startsWith(prefix)) && key==='today';
     return `<a class="mobile-item ${active?'active':''}" href="${path}" ${active?'aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`;
   }).join('')}<button type="button" class="mobile-item ${['library','settings'].includes(section)?'active':''}" data-action="open-menu" aria-label="Apri tutte le sezioni" aria-haspopup="dialog" aria-controls="mobile-menu">${icon('list')}<span>Menu</span></button></nav>${mobileMenu}</div>`;
 }
@@ -301,7 +304,7 @@ function renderChapter(subjectId, chapterId){
 
   return layout(`
     <a class="top-back" href="${esc(subjectPath)}">${icon('back')} ${esc(subject.name)}</a>
-    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
+    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${subjectId==='cdg'?link('#/manual/cdg/'+chapterId,'Studia con il manuale','btn primary small'):link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
     <p class="page-subtitle">${!chapter.cards.length&&hasReader(chapter)?'Revisione e simulazioni dal manuale':`${chapter.topics.length} argomenti · ${chapter.cards.length} flashcard`}</p>
     ${manual?`<section class="panel chapter-manual" aria-labelledby="chapter-manual-title">
       <div><h2 id="chapter-manual-title">Manuale</h2><p>${manual.first===manual.last?`Pagina PDF ${manual.first}`:`Pagine PDF ${manual.first}–${manual.last}`}</p></div>
@@ -388,7 +391,7 @@ function renderReader(subjectId,chapterId,mode,sectionId){
   }
   const page=(content)=>layout(`
     <a class="top-back" href="${path}">${icon('back')} Torna al capitolo</a>
-    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
+    <h1 class="page-title">${esc(chapter.title)}</h1><div class="reader-nav">${subjectId==='cdg'?link('#/manual/cdg/'+chapterId,'Studia con il manuale','btn primary small'):link('#/learn/'+subjectId+'/'+chapterId,'Impara da zero','btn primary small')}</div><label class="completion-check completion-chapter"><input type="checkbox" data-completion-chapter="${esc(chapter.id)}" ${isChapterCompleted(settings,chapter)?'checked':''}><span>Capitolo completato</span></label>
     <nav class="reader-nav" aria-label="Modalità di consultazione">
       ${link(readPath,readingLabel,map?'btn outline':'btn primary')}
       ${link(mapPath,'Mappa concettuale',map?'btn primary':'btn outline')}
@@ -672,16 +675,17 @@ function render(){
   agendaCache=null;
   const {segments}=routeParts();const section=segments[0]||'dashboard';
   const [,subjectId,subjectView,chapterId,chapterView,sectionId]=segments;
-  const oldChapter=section==='learn'?segments[2]:section==='subject'&&subjectView==='chapter'?chapterId:null;
-  let oldSection=section==='learn'?segments[3]:sectionId;
+  const oldChapter=['learn','manual'].includes(section)?segments[2]:section==='subject'&&subjectView==='chapter'?chapterId:null;
+  let oldSection=['learn','manual'].includes(section)?segments[3]:sectionId;
   try{oldSection=decodeURIComponent(oldSection || '').replace(/^section:/,'');}catch{oldSection='';}
   const destination=cdgSectionDestination(oldChapter,oldSection);
   if(destination!==oldChapter){
-    segments[section==='learn'?2:3]=destination;
+    segments[['learn','manual'].includes(section)?2:3]=destination;
     window.location.replace('#/'+segments.join('/'));return;
   }
   const view=section==='subject' && subjectView==='chapter' && ['read','map'].includes(chapterView)
     ? renderReader(subjectId,chapterId,chapterView,sectionId)
+    : section==='manual'?(segments[2]?manualStudy.renderLesson(segments[2],segments[3]):manualStudy.renderOverview())
     : section==='plan'?planning.renderOverview()
     : section==='lab'?(segments[1]==='session'?lab.renderSession():lab.renderOverview(segments[1]))
     : section==='learn'?(segments[2]?learning.renderLesson(segments[1],segments[2],segments[3]):learning.renderOverview(segments[1]))
@@ -790,6 +794,8 @@ root.addEventListener('click',async event=>{
   try{
     if(action.startsWith('clock-')){
       await clock.handleAction(action);
+    }else if(action.startsWith('manual-')){
+      await manualStudy.handleAction(action,control.dataset);
     }else if(action.startsWith('plan-')){
       await planning.handleAction(action);
     }else if(action.startsWith('agenda-')){
@@ -854,6 +860,7 @@ let searchTimer=null;
 root.addEventListener('change',async event=>{
   const target=event.target;
   if(planning.handleInput(target))return;
+  if(manualStudy.handleInput(target))return;
   if(target.dataset.agendaFilter){agenda.handleChange(target);return;}
   if(target.matches('[data-lab-format], [data-lab-field], [data-lab-check]')){await lab.handleChange(target);return;}
   if(target.matches('[data-guided-option], [data-guided-answer], [data-guided-check]')){await guided.handleChange(target);return;}
@@ -865,6 +872,7 @@ root.addEventListener('change',async event=>{
 root.addEventListener('input',event=>{
   const t=event.target;
   if(planning.handleInput(t))return;
+  if(manualStudy.handleInput(t))return;
   if(lab.handleInput(t))return;
   if(guided.handleInput(t))return;
   if(t.dataset.verifyField && verificationSession){

@@ -1,5 +1,20 @@
 # Verifica delle lezioni — versione 1.0
 
+La modalità **Studio dal manuale — CDG**, aggiunta il 6 dicembre, conserva i
+blocchi delle 530 sezioni e affianca attività legate al testo: tre esempi con
+parametri modificabili, collegamenti da 133 tabelle e 9 schemi, 24 svolgimenti
+consultabili e ricostruzioni guidate. Per le altre sezioni propone una traccia
+di riformulazione con la fonte disponibile. Non dichiara che ogni concetto abbia
+un'attività personalizzata. L'indicizzazione di pagina comprende anche i
+glossari dei capitoli 12 e 13, alle pagine 172 e 185.
+
+La verifica comprende dati iniziali dei simulatori, limiti dei parametri,
+conservazione del testo del lettore, salvataggio e ripresa, aiuti, leggibilità
+mobile e integrazione con piano e timer. Le schede vengono rese disponibili
+nei ripassi soltanto dopo le sezioni citate: un riferimento non risolto resta
+in attesa del completamento del capitolo. Le attività assistite non assegnano
+voti né certificano conoscenza autonoma.
+
 Aggiornamento del 6 dicembre 2026: il riordino dei primi tre capitoli CDG porta
 il relativo PDF da 217 a 220 pagine, senza modificare il totale delle schede o
 delle sezioni. Le 17 sezioni e le 45 schede spostate sono associate ai capitoli

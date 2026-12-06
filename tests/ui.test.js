@@ -75,6 +75,12 @@ test('le pagine esistenti e il centro di controllo mostrano il catalogo reale',a
     vm.runInContext('render()',context);
     assert.match(root.innerHTML,/planning-stats/);
     assert.equal((root.innerHTML.match(/data-plan-field="exams\.[^.]+\.date"/g)||[]).length,4);
+    for(const route of ['#/manual/cdg','#/manual/cdg/cdg-c01/3','#/manual/cdg/cdg-c02/2-7','#/manual/cdg/cdg-c16']){
+      window.location.hash=route;vm.runInContext('render()',context);
+      assert.match(root.innerHTML,/<main/);
+      assert.doesNotMatch(root.innerHTML,/Pagina non trovata/);
+      if(route.split('/').length>3)assert.match(root.innerHTML,/manual-source-body/);
+    }
     for(const subject of context.testCatalog.subjects){
       const chapter=context.testCatalog.chapters.find(ch=>ch.subjectId===subject.id);
       await bindings.loadReader(chapter.id);

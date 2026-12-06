@@ -32,7 +32,7 @@ const evaluate=async expression=>{
   return result.result?.value;
 };
 const waitFor=async expression=>{
-  for(let i=0;i<100;i++){
+  for(let i=0;i<200;i++){
     if(await evaluate(expression))return;
     await new Promise(resolve=>setTimeout(resolve,80));
   }
@@ -77,6 +77,7 @@ async function navigate(hash,width,height=844){
   await call('Emulation.setTouchEmulationEnabled',{enabled:width<850});
   await call('Page.navigate',{url:origin+'/'+hash});
   await waitFor(`Boolean(document.querySelector('#page') && location.hash===${JSON.stringify(hash)})`);
+  if(hash.startsWith('#/manual/cdg/'))await waitFor("Boolean(document.querySelector('.manual-source-body'))");
   if(hash==='#/plan')await waitFor("Boolean(document.querySelector('.planning-stats'))");
   await settle();
 }
@@ -176,6 +177,7 @@ try{
   const routes=[['home-mobile','#/',390],['home-small','#/',320],['home-desktop','#/',1440,1000],
     ['today-mobile','#/today',390],['plan-small','#/plan',320],['plan-desktop','#/plan',1440],['control-mobile','#/control',390],['library-mobile','#/library',390],
     ['settings-mobile','#/settings',390],['lesson-mobile','#/learn/si/si-c01',390]];
+  routes.push(['manual-overview','#/manual/cdg',390],['manual-reading-small','#/manual/cdg/cdg-c01/3',320],['manual-reading-desktop','#/manual/cdg/cdg-c01/3',1440]);
   for(const [name,route,width,height] of routes){
     await navigate(route,width,height);
     if(route.startsWith('#/learn/si/'))await waitFor("Boolean(document.querySelector('.learning-lesson'))");
@@ -189,6 +191,55 @@ try{
     await tap('#mobile-menu a[href="#/lab"]');
     await waitFor("location.hash==='#/lab' && !document.querySelector('#mobile-menu[open]')");
     results.push(await capture('lab-mobile'));
+  }
+  if(process.argv.includes('--full')||process.argv.includes('--manual')){
+    await evaluate(`(async()=>{const {remove}=await import('./js/db.js');for(const id of ['cdg-c01','cdg-c02','cdg-c03'])await remove('settings','manual-study:'+id);})()`);
+    await call('Page.reload',{ignoreCache:true});
+    await waitFor("Boolean(document.querySelector('#page'))");
+    await navigate('#/manual/cdg/cdg-c01/3',390);
+    await tap('[data-action="manual-read"]');
+    await waitFor("Boolean(document.querySelector('[data-manual-param=hours]'))");
+    if(!await evaluate("document.querySelector('[data-manual-results]').textContent.includes('90%')"))throw new Error('Manual example does not start with the source values');
+    results.push(await capture('manual-efficiency-mobile'));
+    await evaluate("(()=>{const input=document.querySelector('[data-manual-param=hours]');input.value='600';input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+    await waitFor("document.querySelector('[data-manual-results]').textContent.includes('Variante didattica')");
+    await tap('[data-action="manual-next"]');
+    await waitFor("Boolean(document.querySelector('.manual-completion'))");
+    if(!await evaluate("document.querySelector('.manual-source-body').textContent.includes('18/300')"))throw new Error('The original manual disappeared during the activity');
+    await tap('[data-action="manual-practice-choose"][data-choice="0"]');
+    await waitFor("document.querySelector('.manual-completion').textContent.includes('Confrontiamo')");
+    if(!await evaluate("getComputedStyle(document.querySelector('.manual-completion [aria-pressed=true]')).backgroundColor!==getComputedStyle(document.querySelector('.manual-completion [aria-pressed=false]')).backgroundColor"))throw new Error('Manual selection has no visible state');
+    results.push(await capture('manual-completion-help'));
+    await call('Page.reload',{ignoreCache:true});
+    await waitFor("Boolean(document.querySelector('.manual-completion'))");
+    results.push(await capture('manual-restored'));
+    await tap('[data-action="manual-next"]');
+    await waitFor("Boolean(document.querySelector('[data-action=manual-finish]'))");
+    await tap('[data-action="manual-finish"]');
+    await waitFor("location.hash==='#/manual/cdg/cdg-c01/introduzione'");
+    const manualState=await evaluate(`(async()=>{const {getAll}=await import('./js/db.js');return(await getAll('settings')).find(r=>r.key==='manual-study:cdg-c01')?.value;})()`);
+    if(!manualState.sections['3'].completedAt||manualState.sections['3'].practiceChoices.efficiency!=='0')throw new Error('Manual progress was not saved');
+    for(const [chapter,section] of [['cdg-c02','2-7'],['cdg-c03','3-1']]){
+      await navigate('#/manual/cdg/'+chapter+'/'+section,320);
+      await tap('[data-action="manual-read"]');
+      await waitFor("Boolean(document.querySelector('[data-manual-simulation]'))");
+      results.push(await capture('manual-example-'+chapter));
+    }
+    await navigate('#/manual/cdg/cdg-c03/3-4',390);
+    await tap('[data-action="manual-read"]');
+    await waitFor("Boolean(document.querySelector('[data-action=manual-worked-start]'))");
+    await tap('[data-action="manual-worked-start"]');
+    await waitFor("Boolean(document.querySelector('[data-action=manual-reveal]'))");
+    results.push(await capture('manual-worked-guidance'));
+    if(process.argv.includes('--manual'))for(const theme of ['light','dark']){
+      await evaluate(`(async()=>{const {put}=await import('./js/db.js');await put('settings',{key:'theme',value:${JSON.stringify(theme)}});})()`);
+      await call('Page.reload',{ignoreCache:true});
+      await waitFor(`document.documentElement.dataset.theme===${JSON.stringify(theme)} && Boolean(document.querySelector('#page'))`);
+      for(const width of [320,1440]){
+        await navigate('#/manual/cdg/cdg-c02/2-7',width);
+        results.push(await capture('manual-'+theme+'-'+width));
+      }
+    }
   }
   if(process.argv.includes('--full')){
     await evaluate(`(async()=>{
@@ -211,7 +262,7 @@ try{
     await waitFor("location.hash==='#/subject/cdg/chapter/cdg-c03/read/3-a' && Boolean(document.querySelector('.reader-article'))");
     results.push(await capture('cdg-reader-redirect'));
     for(const width of [320,390,768,1024,1440]){
-      for(const [name,route] of [['today','#/today'],['plan','#/plan'],['agenda','#/reviews'],['control','#/control'],['library','#/library'],['settings','#/settings'],['subject','#/subject/mca'],['chapter','#/subject/cyber/chapter/cyber-c01'],['graph','#/subject/cdg/graph'],['map','#/subject/si/chapter/si-c01/map'],['lab','#/lab']]){
+      for(const [name,route] of [['today','#/today'],['manual','#/manual/cdg/cdg-c02/2-7'],['plan','#/plan'],['agenda','#/reviews'],['control','#/control'],['library','#/library'],['settings','#/settings'],['subject','#/subject/mca'],['chapter','#/subject/cyber/chapter/cyber-c01'],['graph','#/subject/cdg/graph'],['map','#/subject/si/chapter/si-c01/map'],['lab','#/lab']]){
         await navigate(route,width,900);
         results.push(await capture(name+'-'+width));
       }

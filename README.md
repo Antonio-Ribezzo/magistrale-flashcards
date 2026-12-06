@@ -170,6 +170,58 @@ elimina ripassi. I nuovi capitoli aggiunti al programma partono da completare.
 
 ## Guida allo studio
 
+### Studia con il manuale: Controllo di Gestione
+
+Dal menu **Studio dal manuale**, o dal pulsante nel capitolo CDG, si apre
+`#/manual/cdg`: 16 capitoli e tutte le 530 sezioni nell'ordine del testo.
+Il manuale resta la fonte principale: la sezione del lettore è affiancata alle
+attività, con un collegamento sempre disponibile alla pagina del PDF originale.
+Su mobile testo e attività sono disposti in verticale, con pulsanti per passare
+dall'uno all'altra; il materiale rimane consultabile anche durante l'esercizio.
+
+Il percorso è **Leggi → Esplora con aiuto → Ricomponi → Concludi**:
+
+- Tre esempi esplorabili partono dai dati del manuale: efficienza/efficacia
+  (cap. 1, sezione 3), ammortamento lineare (cap. 2, sezione 2.7), margine di
+  commessa (cap. 3, sezione 3.9, ID stabile `3-1`). I controlli modificano i
+  parametri e aggiornano i risultati. Le varianti sono etichettate e si possono
+  ripristinare i dati originali.
+- 133 tabelle e 9 schemi offrono collegamenti guidati fra le voci e il loro
+  contenuto, usando esclusivamente le righe originali.
+- 24 blocchi di svolgimenti mostrano prima l'esempio completo e consentono di
+  ripercorrerlo per passaggi. Quando possibile, nella ricomposizione si completa
+  l'ultimo passaggio confrontando alternative tratte dallo stesso svolgimento.
+- Le altre sezioni mantengono il testo e una traccia di riformulazione con aiuto.
+  La presenza di una sezione nel percorso non implica un'attività personalizzata
+  o un simulatore per ciascun suo concetto.
+
+Non vengono generati riassunti o spiegazioni da servizi esterni. Le attività di
+ricomposizione non assegnano voti; il confronto di una spiegazione libera resta
+affidato allo studente. La conclusione della sezione registra il primo studio,
+senza dichiarare padronanza verificata. I ripassi vengono resi disponibili per
+le schede le cui sezioni di riferimento risultano affrontate; una sola
+introduzione non sblocca tutti gli approfondimenti collegati al suo argomento.
+I riferimenti non risolvibili in modo conservativo attendono il completamento
+del capitolo.
+
+Punto, scelte, passaggi e parametri sono salvati in IndexedDB e nei backup, nel
+record `manual-study:<capitolo>`. Il piano e il timer condividono il primo studio
+con il percorso precedente senza duplicare le sezioni; rileggere una sezione
+già affrontata viene conteggiato come ripasso. Gli ID del catalogo sono invariati.
+
+Le pagine del lettore CDG sono indicizzate rispetto al PDF; sono inclusi i
+glossari finali alle pagine 172 e 185. Dopo un'eventuale rigenerazione del
+materiale, `python scripts/index-cdg-pages.py` completa i riferimenti mancanti
+(richiede PyMuPDF, esclusivamente per la manutenzione del corpus).
+
+Il progetto didattico riprende esempi svolti e riduzione progressiva degli aiuti
+([Sweller e colleghi, 2019](https://link.springer.com/article/10.1007/s10648-019-09465-5)),
+senza presumere che aggiungere richieste di spiegazione a ogni passaggio migliori
+sempre i risultati
+([Barbieri e colleghi, 2023](https://link.springer.com/article/10.1007/s10648-023-09745-1)).
+La specifica implementazione non è stata validata in uno studio sperimentale;
+tempi di studio e richiami successivi servono a valutarne l'utilità personale.
+
 ### Agenda unica dei ripassi
 
 Apri **Agenda ripassi** dal menu oppure **Ripassa** in Studia oggi. La pagina
