@@ -1,5 +1,23 @@
 # Verifica delle lezioni — versione 1.0
 
+Estensione del 6 dicembre 2026: **Studio dal manuale** è disponibile anche per
+Marketing, Cybersecurity e Sistemi Informativi. Sono conservati i blocchi delle
+1.300 sezioni preesistenti. A Cybersecurity sono aggiunte tutte le 253 pagine
+originali come immagini WebP: 258 occorrenze nei capitoli, per le cinque pagine
+condivise ai confini. Le 56 sintesi restano dopo le pagine, senza sostituirle.
+Tutti gli argomenti Cyber sono ora associati alle pagine, quindi le precedenti
+73 unità aggiuntive costruite dalle schede non sono più necessarie.
+
+La verifica aggiuntiva comprende copertura delle pagine originali, presenza
+delle immagini, continuità dei tratti di lettura, identità della market share
+al variare dei parametri, collegamenti trascritti dalla triade CIA e dalla
+tabella dei vincoli SQL, separazione dei progressi per materia, salvataggio e
+ripresa. Per MCA si distingue la lezione prima di interpretare i numeri dei
+paragrafi; per Cyber/SI si richiedono le pagine effettivamente citate. I soli
+riepiloghi Cyber non sbloccano le schede del capitolo. Piano, timer e conteggi
+condividono le sezioni con il percorso precedente senza duplicare completamenti.
+La verifica delle fonti non equivale a una revisione scientifica integrale.
+
 La modalità **Studio dal manuale — CDG**, aggiunta il 6 dicembre, conserva i
 blocchi delle 530 sezioni e affianca attività legate al testo: tre esempi con
 parametri modificabili, collegamenti da 133 tabelle e 9 schemi, 24 svolgimenti
@@ -24,7 +42,8 @@ La verifica è stata estesa a migrazione dei progressi, vecchi collegamenti,
 scritture atomiche e riferimenti di pagina. Il testo del PDF ricomposto è
 controllato rispetto all'originale anche nei numeri; il rendering del corpo
 delle 191 pagine successive alla pagina originale 26 è identico pixel per pixel.
-I seguenti conteggi descrivono il controllo originario del 5 dicembre.
+I conteggi seguenti includono l'estensione del 6 dicembre; il campione di
+ricognizione didattica descritto più sotto resta quello del 5 dicembre.
 
 Verifica del 5 dicembre 2026 sul materiale presente nel repository. La verifica
 serve a chiudere la prima versione dell'applicazione; non costituisce una
@@ -36,9 +55,9 @@ certificazione scientifica dei manuali o una previsione degli esiti d'esame.
 | --- | ---: | ---: | ---: | ---: |
 | Controllo di Gestione | 16 | 530 | 530 | 2.842 |
 | Marketing e Customer Analytics | 8 | 456 | 456 | 1.395 |
-| Fondamenti di Cybersecurity | 14 | 56 | 129 | 2.422 |
+| Fondamenti di Cybersecurity | 14 | 314 | 314 | 2.422 |
 | Sistemi Informativi | 16 | 258 | 258 | 3.363 |
-| Totale | 54 | 1.300 | 1.373 | 10.022 |
+| Totale | 54 | 1.558 | 1.558 | 10.022 |
 
 Il controllo automatico attraversa tutto il corpus. Ogni scheda è assegnata una
 sola volta; ogni argomento ha schede; tutte le sezioni, comprese quelle senza
@@ -47,10 +66,9 @@ argomenti, collegamenti fra sezioni, immagini, descrizioni delle immagini,
 struttura delle tabelle, presenza delle fonti e costruzione delle attività con
 aiuto. Nessun errore strutturale o riferimento mancante rilevato.
 
-I 73 argomenti/sezioni aggiuntivi di Cybersecurity usano le schede per insegnare
-i temi non associati alle quattro sintesi per capitolo: non vengono omessi.
-Le 258 pagine immagine di Sistemi Informativi sono presenti. Sono state inoltre
-estratte le pagine dei quattro PDF locali (217, 211, 253 e 258 rispettivamente
+Le 253 immagini originali di Cybersecurity e le 258 di Sistemi Informativi sono
+presenti. Tutte le sezioni precedenti sono conservate, anche quelle prive di
+schede. Sono state inoltre estratte le pagine dei quattro PDF locali (220, 211, 253 e 258 rispettivamente
 per CDG, MCA, Cybersecurity e SI): tutti i riferimenti di pagina delle schede
 rientrano nei rispettivi documenti.
 
@@ -99,10 +117,15 @@ Eseguire `npm test` e `npm run audit:lessons`. L'audit dettagliato si ottiene co
 autonomi è un dato descrittivo: comprende introduzioni, glossari, formulari,
 consegne e parti di spiegazioni che proseguono nelle sezioni successive.
 
-Il controllo browser `node scripts/browser-review.mjs --menu --full --contrast`
+Il controllo browser `node scripts/browser-review.mjs --menu --full --manual --contrast`
 usa server locale e profilo Chrome isolato. Verifica anche la pausa delle lezioni,
 la ripresa dopo ricaricamento e il link alla pagina corretta del manuale, oltre
 ai flussi delle altre modalità, ai backup e all'interfaccia mobile/desktop.
+L'estensione alle quattro materie supera 86 test automatici; l'ultima verifica
+browser controlla 159 schermate/stati senza errori rilevati, inclusi i percorsi
+dei nuovi manuali, l'ingrandimento da 320 px, i temi chiaro/scuro e la persistenza
+delle attività. Il confronto dei blocchi JSON con la revisione precedente
+conferma che le 1.300 sezioni preesistenti non hanno cambiato il proprio testo.
 
 Rimangono i limiti dichiarati della versione: valutazione delle risposte affidata
 allo studente, nessuna sincronizzazione automatica fra dispositivi, tempi di

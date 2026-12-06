@@ -1,9 +1,9 @@
-import {manualSimulations,simulationValues} from './manual-activities.js';
+import {manualSimulations,manualPageTables,simulationValues} from './manual-activities.js';
 
 export const manualKey=chapterId=>'manual-study:'+chapterId;
 export const MANUAL_PHASES=['read','explore','practice','recap'];
 export function manualState(settings,chapterId){
-  return {subjectId:'cdg',currentSectionId:null,sections:{},...structuredClone(settings[manualKey(chapterId)] || {})};
+  return {subjectId:chapterId.split('-c')[0],currentSectionId:null,sections:{},...structuredClone(settings[manualKey(chapterId)] || {})};
 }
 export function manualStep(state,section){
   return {phase:'read',activityIndex:0,choices:{},practiceChoices:{},revealed:{},...structuredClone(state.sections[section.id] || {})};
@@ -18,14 +18,20 @@ export function manualActivities(chapter,section){
   const activities=[],sim=manualSimulations[chapter.id+'/'+section.id];
   if(sim&&section.blocks.some(block=>sourceText(block).includes(sim.anchor)))activities.push({id:sim.id,kind:'simulation',simulation:sim,blockIndex:section.blocks.findIndex(block=>sourceText(block).includes(sim.anchor))});
   section.blocks.forEach((block,blockIndex)=>{
+    if(block.pageImage)for(const [index,crop] of (section.readingSlices || [{top:0,bottom:1}]).entries()){
+      activities.push({id:'page-'+index,kind:'page',blockIndex,image:block.pageImage,alt:block.alt,crop,ratio:section.pageRatio || 0.7071,label:'Passaggio '+(index+1)});
+    }
     if(block.worked?.length)activities.push({id:'worked-'+blockIndex,kind:'worked',blockIndex,steps:block.worked,label:block.label || 'Svolgimento del manuale'});
-    if(block.table?.length>=3){
-      const rows=block.table.slice(1).filter(row=>row[0]&&row[1]);
+    const table=block.table || manualPageTables[block.pageImage];
+    if(table?.length>=3){
+      const rows=table.slice(1).filter(row=>row[0]&&row[1]);
       const unique=rows.filter((row,i)=>rows.findIndex(other=>other[0]===row[0])===i);
       if(unique.length>=2){
-        const target=Math.floor(unique.length/2),selected=unique[target];
-        const options=unique.filter((_,i)=>Math.abs(i-target)<=1).map(row=>({id:String(rows.indexOf(row)),label:row[0]}));
-        if(options.length>=2)activities.push({id:'table-'+blockIndex,kind:'table',blockIndex,prompt:selected.slice(1).join(' · '),columns:block.table[0],choices:options,answer:String(rows.indexOf(selected)),row:selected,rows:unique});
+        for(const target of block.pageImage?unique.map((_,index)=>index):[Math.floor(unique.length/2)]){
+          const selected=unique[target];
+          const options=unique.filter((_,i)=>Math.abs(i-target)<=1).map(row=>({id:String(rows.indexOf(row)),label:row[0]}));
+          if(options.length>=2)activities.push({id:'table-'+blockIndex+(block.pageImage?'-'+target:''),kind:'table',transcription:Boolean(block.pageImage),blockIndex,prompt:selected.slice(1).join(' · '),columns:table[0],choices:options,answer:String(rows.indexOf(selected)),row:selected,rows:unique});
+        }
       }
     }
     if(block.diagram?.length>=2){
@@ -52,7 +58,8 @@ export function manualPractice(activity){
       depreciation:{prompt:'Nel caso originale, costo 100.000 €, residuo 20.000 €, vita utile 4 anni: qual è la quota annua?',labels:['80.000 €','20.000 €','100.000 €'],reference:'(100.000 − 20.000) / 4 = 20.000 € per anno. 80.000 € è il costo ammortizzabile.'},
       'job-margin':{prompt:'Nel caso originale, ricavo 120.000 € e costi attribuiti 88.000 €: quale margine ottieni?',labels:['88.000 €','32.000 €','120.000 €'],reference:'120.000 − (45.000 + 25.000 + 18.000) = 32.000 €. È il margine nel perimetro considerato, non l’utile netto.'}
     };
-    const task=tasks[activity.id];
+    const task=activity.simulation.practice || tasks[activity.id];
+    if(!task)return null;
     return {...task,choices:choices(task.labels),answer:'1'};
   }
   if(activity.kind==='worked'&&activity.steps.length>=2){
@@ -73,13 +80,25 @@ export function manualPractice(activity){
 
 // Resolve current section numbers from titles, since stable IDs can predate reordering.
 export function referenceSections(card,sections){
+  const pageReference=card.reference?.match(/pagin[ae] PDF\s+(\d+)(?:\s*[\u2013\u2014-]\s*(\d+))?/i);
+  const originalPages=sections.filter(section=>section.blocks.some(block=>block.pageImage));
+  if(originalPages.length){
+    if(!pageReference)return [];
+    const first=Number(pageReference[1]),last=Number(pageReference[2] || first);
+    if(last<first||last-first>300)return [];
+    const required=Array.from({length:last-first+1},(_,i)=>originalPages.find(section=>section.pages?.includes(first+i))?.id);
+    return required.every(Boolean)?[...new Set(required)]:[];
+  }
+  const lesson=card.reference?.match(/Lezione\s+(\d+)/i)?.[1];
+  if(lesson)sections=sections.filter(section=>section.id.startsWith('l'+lesson+'-'));
+
   const codes=sections.flatMap((section,index)=>{
     const code=section.title.match(/^(\d+(?:\.[\dA-Z]+)*)(?=[\s.—–])/i)?.[1];
     return code?[{code,index,id:section.id}]:[];
   });
   const reference=card.reference?.match(/§([^,;]+)/)?.[1]?.trim();
   if(!reference)return [];
-  if(/^Introduzione/i.test(reference))return sections.some(s=>s.id==='introduzione')?['introduzione']:[];
+  if(/^Introduzione/i.test(reference))return sections.filter(s=>s.id==='introduzione'||s.id.endsWith('-intro')).map(s=>s.id);
   if(/Approfondimento sul bilancio/i.test(reference))return sections.some(s=>s.id==='bilancio')?['bilancio']:[];
   const parts=reference.match(/\d+(?:\.[\dA-Z]+)*/gi) || [];
   if(!parts.length)return [];

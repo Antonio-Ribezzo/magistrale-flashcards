@@ -34,7 +34,7 @@ export function materialIndex(catalog,readers){
   return catalog.chapters.flatMap(chapter=>learningUnits(chapter,readers[chapter.id]).map(unit=>({
     id:chapter.id+'|'+unit.unitId,unitId:unit.unitId,chapterId:chapter.id,subjectId:chapter.subjectId,
     title:unit.title,chapterTitle:chapter.title,weight:unitWorkload(unit),
-    path:chapter.subjectId==='cdg'&&unit.unitId.startsWith('section:')?'#/manual/cdg/'+chapter.id+'/'+encodeURIComponent(unit.id):'#/learn/'+chapter.subjectId+'/'+chapter.id+'/'+encodeURIComponent(unit.unitId)
+    path:!chapter.local&&unit.unitId.startsWith('section:')?'#/manual/'+chapter.subjectId+'/'+chapter.id+'/'+encodeURIComponent(unit.id):'#/learn/'+chapter.subjectId+'/'+chapter.id+'/'+encodeURIComponent(unit.unitId)
   })));
 }
 

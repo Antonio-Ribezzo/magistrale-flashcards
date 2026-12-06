@@ -549,3 +549,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
   .planning-scenario, .planning-shortcut, .study-clock-inner { align-items:stretch; flex-direction:column; padding:16px; }
   .study-clock-inner .reader-nav { flex-shrink:1; }
 }
+
+.manual-page-crop{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:8px;width:100%;margin:16px 0}
+.manual-page-crop img{position:absolute;left:0;width:100%;height:auto;max-width:none;display:block}
+
+.manual-crop-scroll{max-width:100%;overflow-x:auto;margin:16px 0}
+.manual-crop-scroll .manual-page-crop{margin:0}
+.manual-crop-scroll.is-enlarged .manual-page-crop{width:max(1000px,180%);max-width:none}
+.manual-activities{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 2px 12px;max-width:100%}
+.manual-activities .btn{flex:0 0 auto;width:auto;white-space:nowrap;min-width:100px}

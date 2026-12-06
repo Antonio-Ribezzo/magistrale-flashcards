@@ -10,7 +10,11 @@
           "text": "Obiettivi: distinguere associazione e causalità; interpretare un grafico di dispersione; calcolare covariance e Pearson r; riconoscere il significato di una retta di regressione; calcolare e interpretare pendenza, intercetta, valori stimati e residui; risolvere un primo esercizio completo."
         }
       ],
-      "concept": "Introduzione alla lezione"
+      "concept": "Introduzione alla lezione",
+      "pages": [
+        168
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-1",
@@ -30,7 +34,11 @@
           "text": "L’esistenza di una relazione statistica non prova, da sola, un rapporto di causa-effetto. Un aumento di spesa associato a più visite può dipendere anche da reddito, stagionalità, promozioni o altre variabili non osservate."
         }
       ],
-      "concept": "Perché la regressione serve alla Customer Analytics"
+      "concept": "Perché la regressione serve alla Customer Analytics",
+      "pages": [
+        168
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-2",
@@ -89,7 +97,11 @@
           ]
         }
       ],
-      "concept": "Variabili, osservazioni e matrice dei dati"
+      "concept": "Variabili, osservazioni e matrice dei dati",
+      "pages": [
+        168
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-3",
@@ -111,7 +123,12 @@
           "text": "Relazione positiva: all’aumentare di X, Y tende ad aumentare. Negativa: all’aumentare di X, Y tende a diminuire. Nulla o debole: il legame lineare è poco evidente. Un legame curvilineo può avere una correlazione lineare molto piccola anche se la relazione tra le variabili è forte."
         }
       ],
-      "concept": "Prima esplorazione: scatter plot e tipologie di relazione"
+      "concept": "Prima esplorazione: scatter plot e tipologie di relazione",
+      "pages": [
+        168,
+        169
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-4",
@@ -131,7 +148,11 @@
           "text": "Non confondere i denominatori: n indica osservazioni campionarie, N indica una popolazione. La versione con n−1 è la correzione campionaria usuale per stimare una varianza di popolazione sconosciuta. In rapporti come Pearson r e la pendenza OLS il denominatore n o n−1 si semplifica, se usato coerentemente in tutte le componenti."
         }
       ],
-      "concept": "Media, scarto dalla media, varianza e deviazione standard"
+      "concept": "Media, scarto dalla media, varianza e deviazione standard",
+      "pages": [
+        169
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-5",
@@ -154,7 +175,11 @@
           "text": "Limite fondamentale: la covarianza dipende dalle unità e dalla scala. Cambiando da euro a centesimi, il valore numerico viene moltiplicato per 100. Non è quindi adatta a confrontare direttamente intensità di associazioni tra coppie di variabili misurate su scale diverse."
         }
       ],
-      "concept": "Covarianza: definizione, formula, calcolo e limiti"
+      "concept": "Covarianza: definizione, formula, calcolo e limiti",
+      "pages": [
+        169
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-6",
@@ -174,7 +199,12 @@
           "text": "Pearson non si calcola quando una delle variabili ha deviazione standard nulla, perché il denominatore è zero. Gli outlier possono influenzare fortemente r. Rilevare una correlazione elevata non dimostra causalità e non assicura che la relazione resti stabile fuori dal campione."
         }
       ],
-      "concept": "Correlazione lineare di Pearson"
+      "concept": "Correlazione lineare di Pearson",
+      "pages": [
+        169,
+        170
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-7",
@@ -265,7 +295,11 @@
           "text": "Interpretazione: nei dati è presente una forte associazione lineare positiva tra numero di visite e spesa. Attenzione: si tratta di sei osservazioni costruite per finalità didattiche, non di evidenza causale su una popolazione reale."
         }
       ],
-      "concept": "Esercizio guidato completo: dalla tabella alle metriche"
+      "concept": "Esercizio guidato completo: dalla tabella alle metriche",
+      "pages": [
+        170
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-8",
@@ -285,7 +319,11 @@
           "text": "Il coefficiente b è la pendenza: a fronte di un aumento di un’unità di X, la spesa prevista cambia mediamente di b euro. L’intercetta a è la previsione di Y quando X=0; può non avere significato pratico se il valore zero è lontano dai dati osservati."
         }
       ],
-      "concept": "Dalla correlazione alla regressione"
+      "concept": "Dalla correlazione alla regressione",
+      "pages": [
+        170
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-9",
@@ -313,7 +351,12 @@
           "alt": "Dati osservati e retta dei minimi quadrati (esempio originale)."
         }
       ],
-      "concept": "Il metodo dei minimi quadrati ordinari (OLS): prima costruzione"
+      "concept": "Il metodo dei minimi quadrati ordinari (OLS): prima costruzione",
+      "pages": [
+        170,
+        173
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l25-10",
@@ -384,7 +427,12 @@
           "alt": "Residui del modello e linea di riferimento a zero (esempio originale)."
         }
       ],
-      "concept": "Residui, errore di stima e qualità preliminare del modello"
+      "concept": "Residui, errore di stima e qualità preliminare del modello",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l25-11",
@@ -401,7 +449,12 @@
           "text": "La causalità richiede un disegno di ricerca adatto o ipotesi aggiuntive forti. L’estrapolazione fuori dall’intervallo di X osservato è rischiosa. I risultati di regressione possono variare nel tempo per cambiamenti nella popolazione, nella politica commerciale o nel mercato."
         }
       ],
-      "concept": "Assunzioni del modello e differenza tra descrivere e inferire"
+      "concept": "Assunzioni del modello e differenza tra descrivere e inferire",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l25-12",
@@ -440,7 +493,12 @@
           ]
         }
       ],
-      "concept": "Errori ricorrenti negli esercizi"
+      "concept": "Errori ricorrenti negli esercizi",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l25-13",
@@ -495,7 +553,12 @@
           "label": "Soluzione D"
         }
       ],
-      "concept": "Esercizi di autovalutazione con soluzione"
+      "concept": "Esercizi di autovalutazione con soluzione",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l25-14",
@@ -521,7 +584,12 @@
           "text": "Perché un coefficiente di correlazione può essere zero anche se le variabili sono legate? Perché Pearson misura soltanto la componente lineare dell’associazione: una dipendenza non lineare può essere presente."
         }
       ],
-      "concept": "Domande da esame orale: risposte essenziali ma rigorose"
+      "concept": "Domande da esame orale: risposte essenziali ma rigorose",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l26-1",
@@ -541,7 +609,11 @@
           "text": "• Obiettivi operativi: impostare e minimizzare SSE; derivare le equazioni normali; calcolare e interpretare a e b; valutare residui, SST, SSR, R², MSE e RMSE; esaminare le assunzioni e risolvere una traccia completa."
         }
       ],
-      "concept": "Da dove ripartiamo e cosa impareremo"
+      "concept": "Da dove ripartiamo e cosa impareremo",
+      "pages": [
+        173
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-2",
@@ -561,7 +633,11 @@
           "text": "Esempio: una retta ŷ = 8 + 3x indica, nell’intervallo osservato, una spesa prevista maggiore di 3 € per ogni visita aggiuntiva. Non implica che imporre una visita in più provochi sicuramente 3 € di spesa aggiuntiva: una relazione osservazionale non prova causalità."
         }
       ],
-      "concept": "Il modello statistico: tre quantità da non confondere"
+      "concept": "Il modello statistico: tre quantità da non confondere",
+      "pages": [
+        173
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-3",
@@ -586,7 +662,12 @@
           "alt": "Osservazioni e residui: i segmenti verticali rappresentano gli scarti yᵢ − ŷᵢ."
         }
       ],
-      "concept": "Perché minimizziamo i quadrati dei residui"
+      "concept": "Perché minimizziamo i quadrati dei residui",
+      "pages": [
+        173,
+        174
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-4",
@@ -621,7 +702,11 @@
           "text": "Perché è un minimo? SSE è una funzione quadratica convessa in (a,b); se Sxx>0 la soluzione ottenuta è il minimo globale unico. È dunque un procedimento di ottimizzazione e non una regola arbitraria."
         }
       ],
-      "concept": "Derivazione completa delle equazioni normali"
+      "concept": "Derivazione completa delle equazioni normali",
+      "pages": [
+        174
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-5",
@@ -664,7 +749,11 @@
           ]
         }
       ],
-      "concept": "Proprietà algebriche fondamentali della retta OLS"
+      "concept": "Proprietà algebriche fondamentali della retta OLS",
+      "pages": [
+        174
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-6",
@@ -767,7 +856,12 @@
           "text": "Controlli: somma dei residui ≈ 0 (salvo arrotondamenti); SSE = 7,676190 €². L’unità corretta è EURO AL QUADRATO, perché si sommano quadrati di residui espressi in euro; RMSE e RSE, essendo radici quadrate di medie quadratiche, sono invece espressi in euro."
         }
       ],
-      "concept": "Esercizio integrale: da sei clienti alla retta"
+      "concept": "Esercizio integrale: da sei clienti alla retta",
+      "pages": [
+        174,
+        175
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-7",
@@ -795,7 +889,11 @@
           "alt": "La variabilità totale si scompone nella quota spiegata dal modello e nella quota residua."
         }
       ],
-      "concept": "La scomposizione della variabilità: SST, SSR, SSE"
+      "concept": "La scomposizione della variabilità: SST, SSR, SSE",
+      "pages": [
+        175
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-8",
@@ -818,7 +916,11 @@
           "text": "Un R² elevato non esclude errori sistematici: può nascondere una curva non modellata, eteroschedasticità o un outlier influente. Inoltre il confronto tra modelli deve considerare complessità e capacità di generalizzare."
         }
       ],
-      "concept": "Il coefficiente di determinazione R²"
+      "concept": "Il coefficiente di determinazione R²",
+      "pages": [
+        175
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-9",
@@ -866,7 +968,12 @@
           "text": "Criterio manageriale: quando devi stimare la spesa in euro, un errore di 3 € è immediatamente leggibile; un R² di 0,80 non dice da solo se 3 € siano troppi o pochi. Bisogna confrontare gli errori con l’uso previsto della previsione."
         }
       ],
-      "concept": "MSE, RMSE, MAE e errore standard della regressione"
+      "concept": "MSE, RMSE, MAE e errore standard della regressione",
+      "pages": [
+        175,
+        176
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-10",
@@ -903,7 +1010,11 @@
           "text": "Controllo consigliato: traccia i residui contro X o valori stimati, poi contro il tempo se i dati sono cronologici; osserva outlier e punti con X molto distante dal resto. Un andamento “casuale” non dimostra da solo che tutte le ipotesi siano vere."
         }
       ],
-      "concept": "Quando il metodo OLS è affidabile: assunzioni e diagnostica"
+      "concept": "Quando il metodo OLS è affidabile: assunzioni e diagnostica",
+      "pages": [
+        176
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-11",
@@ -923,7 +1034,12 @@
           "text": "Strategie corrette: verificare errori di acquisizione, comprendere il fenomeno economico, confrontare analisi con e senza l’osservazione sospetta, documentare ogni decisione. Scartare un cliente “scomodo” senza motivazione produce distorsioni."
         }
       ],
-      "concept": "Outlier, leverage e influenza: differenze"
+      "concept": "Outlier, leverage e influenza: differenze",
+      "pages": [
+        176,
+        177
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-12",
@@ -943,7 +1059,11 @@
           "text": "Le previsioni puntuali sono valori attesi del modello, non certezze. La stima di un valore individuale nuovo richiede un intervallo predittivo più ampio dell’intervallo di confidenza della media perché include sia l’incertezza dei parametri sia la variabilità del nuovo cliente."
         }
       ],
-      "concept": "Interpolazione, estrapolazione e qualità previsionale"
+      "concept": "Interpolazione, estrapolazione e qualità previsionale",
+      "pages": [
+        177
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-13",
@@ -963,7 +1083,11 @@
           "text": "L’intervallo di confidenza bilaterale per β₁ al livello 1−α è b ± t₍₁−α/₂,n−2₎ SE(b). È un intervallo sul parametro medio della popolazione, non sul prossimo acquisto di un singolo cliente."
         }
       ],
-      "concept": "Approfondimento inferenziale: errore standard e test sulla pendenza"
+      "concept": "Approfondimento inferenziale: errore standard e test sulla pendenza",
+      "pages": [
+        177
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-14",
@@ -986,7 +1110,11 @@
           "text": "Questo è un approfondimento utile, che anticipa la costruzione di modelli più articolati."
         }
       ],
-      "concept": "Regressione multipla: anticipazione indispensabile"
+      "concept": "Regressione multipla: anticipazione indispensabile",
+      "pages": [
+        177
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-15",
@@ -1021,7 +1149,12 @@
           "text": "8. Concludi con un commento manageriale: cosa può suggerire il risultato e cosa non è lecito concludere."
         }
       ],
-      "concept": "Procedura operativa per una traccia d’esame"
+      "concept": "Procedura operativa per una traccia d’esame",
+      "pages": [
+        177,
+        178
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-16",
@@ -1076,7 +1209,11 @@
           "label": "Soluzione"
         }
       ],
-      "concept": "Esercizi graduati con soluzione"
+      "concept": "Esercizi graduati con soluzione",
+      "pages": [
+        178
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-17",
@@ -1119,7 +1256,11 @@
           ]
         }
       ],
-      "concept": "Domande per l’esame orale"
+      "concept": "Domande per l’esame orale",
+      "pages": [
+        178
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l26-18",
@@ -1154,7 +1295,12 @@
           ]
         }
       ],
-      "concept": "Formulario conclusivo"
+      "concept": "Formulario conclusivo",
+      "pages": [
+        178,
+        179
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-intro",
@@ -1166,7 +1312,11 @@
           "text": "Obiettivo formativo. Interpretare l’evoluzione temporale di acquisti, frequenza e spesa; calcolare un trend OLS; comprendere l’effetto dei periodi senza acquisto; misurare la sensibilità al prezzo secondo la formula delle slide; distinguere una relazione osservata da un effetto causale e da un’elasticità."
         }
       ],
-      "concept": "Introduzione alla lezione"
+      "concept": "Introduzione alla lezione",
+      "pages": [
+        179
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-1",
@@ -1195,7 +1345,11 @@
           "text": "Prezzo in € Frequenza nella classe Acquisti per €"
         }
       ],
-      "concept": "Ripresa: la regressione come strumento per leggere i comportamenti"
+      "concept": "Ripresa: la regressione come strumento per leggere i comportamenti",
+      "pages": [
+        179
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-2",
@@ -1221,7 +1375,11 @@
           "text": "• Un dato mancante (nessun tracciamento, errore di acquisizione) non deve diventare uno zero senza una ragione metodologica documentata."
         }
       ],
-      "concept": "Serie temporali dei clienti: costruzione corretta dei dati"
+      "concept": "Serie temporali dei clienti: costruzione corretta dei dati",
+      "pages": [
+        179
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-3",
@@ -1317,7 +1475,12 @@
           "text": "Cliente 1: acquisti relativamente regolari; cliente 2: andamento molto irregolare senza crescita lineare marcata; cliente 3: andamento nettamente decrescente fino a zero. La sola media non basta a distinguere queste situazioni. Servono almeno dispersione e tendenza."
         }
       ],
-      "concept": "Esempio ufficiale: tre clienti con identica frequenza totale"
+      "concept": "Esempio ufficiale: tre clienti con identica frequenza totale",
+      "pages": [
+        179,
+        180
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-4",
@@ -1349,7 +1512,11 @@
           "text": "Le slide arrotondano la pendenza a 0,07; 0,82; −3,14 rispettivamente. Segno e intensità della pendenza distinguono stabilità, incremento e decremento; una pendenza positiva non implica automaticamente fedeltà elevata né garantisce crescita futura."
         }
       ],
-      "concept": "Tre misure complementari: media, deviazione standard e pendenza"
+      "concept": "Tre misure complementari: media, deviazione standard e pendenza",
+      "pages": [
+        180
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-5",
@@ -1391,7 +1558,12 @@
           "text": "Queste etichette sono interpretative e dipendono dal contesto: “basso” e “alto” richiedono soglie relative al settore, all’unità temporale e alla distribuzione dei dati. Un cliente con b<0 può restare molto attivo; uno con b>0 può essere ancora poco redditizio."
         }
       ],
-      "concept": "Lettura manageriale: livello, variabilità e tendenza"
+      "concept": "Lettura manageriale: livello, variabilità e tendenza",
+      "pages": [
+        180,
+        181
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-6",
@@ -1510,7 +1682,12 @@
           "text": "Attenzione: la previsione per alcuni periodi può risultare negativa quando la retta ha intercetta negativa. Una spesa prevista negativa non è economicamente ammissibile: indica un limite del modello lineare nel dominio considerato, non una spesa realmente possibile."
         }
       ],
-      "concept": "Esempio ufficiale: regressione della spesa senza e con gli zeri"
+      "concept": "Esempio ufficiale: regressione della spesa senza e con gli zeri",
+      "pages": [
+        181,
+        182
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-7",
@@ -1527,7 +1704,12 @@
           "text": "La sensibilità Sp è la pendenza di una retta fra prezzo e frequenza; non va confusa con l’elasticità della domanda, che è una variazione percentuale della quantità per variazione percentuale del prezzo. Una pendenza può essere positiva nel campione senza dimostrare che prezzi più alti causino più acquisti."
         }
       ],
-      "concept": "Sensibilità al prezzo secondo la formula delle slide"
+      "concept": "Sensibilità al prezzo secondo la formula delle slide",
+      "pages": [
+        179,
+        182
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-8",
@@ -1619,7 +1801,12 @@
           "text": "Le slide arrotondano i risultati a circa −0,073 e +0,009 per classe; −0,036 e +0,005 per euro rispettivamente. La prima serie ha associazione lineare negativa; la seconda è debolmente positiva nel campione osservato. Non dedurre una preferenza causale per prezzi elevati: assortimento, qualità, disponibilità e caratteristiche dei clienti possono confondere il risultato."
         }
       ],
-      "concept": "Esempio ufficiale: classi di prezzo e due clienti"
+      "concept": "Esempio ufficiale: classi di prezzo e due clienti",
+      "pages": [
+        182,
+        183
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-9",
@@ -1642,7 +1829,11 @@
           "text": "• Quando usiamo i soli conteggi per fascia, il modello descrive la distribuzione storica delle transazioni sui prezzi, non necessariamente una curva di domanda individuale."
         }
       ],
-      "concept": "Attenzione metodologica: frequenza e probabilità di acquisto"
+      "concept": "Attenzione metodologica: frequenza e probabilità di acquisto",
+      "pages": [
+        183
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-10",
@@ -1711,7 +1902,11 @@
           "text": "Di conseguenza b = Σ(pᵢ−p̄ )(fᵢ−f̄ ) / Σ(pᵢ−p̄ )² = −20/20 = −1 acquisto/€. L’intercetta è a = f̄ −bp̄ = 5−(−1×5)=10. La retta è f̂ =10−p. Aumentando il prezzo di 1 €, la frequenza prevista diminuisce di un acquisto nell’intervallo osservato e secondo questa specifica approssimazione lineare."
         }
       ],
-      "concept": "Esempio guidato originale: calcolo OLS da zero"
+      "concept": "Esempio guidato originale: calcolo OLS da zero",
+      "pages": [
+        183
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-11",
@@ -1728,7 +1923,11 @@
           "text": "Per esempio Q=100−2p: a p=20 €, Q=60 e ε=−2×20/60=−0,667. La pendenza −2 resta invariata, mentre l’elasticità cambia in funzione di prezzo e quantità. Questo approfondimento serve a collegare Customer Analytics e il pricing del Capitolo 4 del primo modulo."
         }
       ],
-      "concept": "Sensibilità ed elasticità: differenze non trascurabili"
+      "concept": "Sensibilità ed elasticità: differenze non trascurabili",
+      "pages": [
+        183
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-12",
@@ -1754,7 +1953,12 @@
           "text": "• Limiti della previsione: una retta può dare frequenze negative o probabilità sopra 1. Per variabili non negative o binarie esistono modelli più adatti; sono approfondimenti esterni rispetto agli esercizi lineari del docente."
         }
       ],
-      "concept": "Limitazioni, causalità e correttezza del modello"
+      "concept": "Limitazioni, causalità e correttezza del modello",
+      "pages": [
+        183,
+        184
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-13",
@@ -1786,7 +1990,11 @@
           "text": "7. Se si richiede una previsione, valuta l’ammissibilità dei risultati e se X è dentro l’intervallo osservato."
         }
       ],
-      "concept": "Procedura operativa per gli esercizi del corso"
+      "concept": "Procedura operativa per gli esercizi del corso",
+      "pages": [
+        184
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-14",
@@ -1841,7 +2049,11 @@
           "label": "Soluzione"
         }
       ],
-      "concept": "Esercizi d’esame e soluzioni ragionate"
+      "concept": "Esercizi d’esame e soluzioni ragionate",
+      "pages": [
+        184
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-15",
@@ -1884,7 +2096,12 @@
           ]
         }
       ],
-      "concept": "Domande orali con risposte essenziali ma rigorose"
+      "concept": "Domande orali con risposte essenziali ma rigorose",
+      "pages": [
+        184,
+        185
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l27-16",
@@ -1898,7 +2115,12 @@
           "text": "Media: x̄=Σxᵢ/n. Var(X)=Σ(xᵢ−x̄ )²/n. Cov(X,Y)=Σ(xᵢ−x̄ )(yᵢ−ȳ)/n. Pendenza OLS: b=Cov(X,Y)/Var(X). Intercetta: a=ȳ−bx̄ . Valore previsto: ŷ=a+bx. Elasticità puntuale (integrazione): ε=(dQ/dp)(p/Q)."
         }
       ],
-      "concept": "Formulario della Lezione 27 e riferimenti"
+      "concept": "Formulario della Lezione 27 e riferimenti",
+      "pages": [
+        168,
+        191
+      ],
+      "pageReference": "chapter"
     },
     {
       "id": "l28-intro",
@@ -1939,7 +2161,11 @@
           ]
         }
       ],
-      "concept": "Introduzione alla lezione"
+      "concept": "Introduzione alla lezione",
+      "pages": [
+        185
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-1",
@@ -1956,7 +2182,11 @@
           "text": "La domanda non è soltanto “preferisci un prezzo basso?”, bensì “quanta utilità guadagni abbassando il prezzo e quanta ne perdi se rinunci a una determinata caratteristica?”. La parola conjoint richiama proprio la valutazione congiunta di più attributi."
         }
       ],
-      "concept": "Dal comportamento osservato alle preferenze"
+      "concept": "Dal comportamento osservato alle preferenze",
+      "pages": [
+        185
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-2",
@@ -1999,7 +2229,11 @@
           ]
         }
       ],
-      "concept": "Attributi, livelli, profilo e stimolo"
+      "concept": "Attributi, livelli, profilo e stimolo",
+      "pages": [
+        185
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-3",
@@ -2019,7 +2253,12 @@
           "text": "Un coefficiente va interpretato secondo la codifica della variabile. Per le dummy, β è una differenza rispetto al livello di riferimento; non è automaticamente l’importanza relativa dell’intero attributo."
         }
       ],
-      "concept": "Funzione di utilità additiva"
+      "concept": "Funzione di utilità additiva",
+      "pages": [
+        185,
+        186
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-4",
@@ -2048,7 +2287,11 @@
           "text": "6. Interpretare i risultati: utilità dei livelli, confronto dei profili, importanza relativa e possibili decisioni."
         }
       ],
-      "concept": "Procedura della Conjoint Analysis secondo le slide"
+      "concept": "Procedura della Conjoint Analysis secondo le slide",
+      "pages": [
+        186
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-5",
@@ -2089,7 +2332,11 @@
           "text": "Il riferimento non è “assenza dell’attributo”: il prodotto possiede comunque quell’attributo al livello C. Inserire tutte e tre le dummy insieme all’intercetta crea dipendenza lineare perfetta (dummy variable trap). Cambiare il livello di riferimento modifica i singoli coefficienti, ma non le utilità previste per gli stessi profili."
         }
       ],
-      "concept": "Perché servono le variabili dummy"
+      "concept": "Perché servono le variabili dummy",
+      "pages": [
+        186
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-6",
@@ -2144,7 +2391,11 @@
           "text": "Il quarto profilo Infiniti SUV non è presente tra quelli valutati, ma il modello additivo prevede U=2+3+4=9. Poiché 9 supera la scala osservata 1–7, questa previsione segnala un limite concreto del modello additivo lineare con soli tre profili: non va trattata come rating certo o automaticamente valido. Inoltre con tre osservazioni e tre parametri il modello interpola perfettamente i dati e non possiede gradi di libertà residui per verificare la bontà della stima."
         }
       ],
-      "concept": "Esempio 1 delle slide: Lexus/Infiniti e Sedan/SUV"
+      "concept": "Esempio 1 delle slide: Lexus/Infiniti e Sedan/SUV",
+      "pages": [
+        186
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-7",
@@ -2303,7 +2554,12 @@
           "alt": "Utilità parziali rispetto al livello di riferimento. Figura originale ricostruita dai coefficienti riportati nelle slide."
         }
       ],
-      "concept": "Esempio 2 delle slide: scarpe, tre attributi a tre livelli"
+      "concept": "Esempio 2 delle slide: scarpe, tre attributi a tre livelli",
+      "pages": [
+        186,
+        188
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-8",
@@ -2328,7 +2584,11 @@
           "alt": "Importanza relativa basata sull’ampiezza delle utilità parziali. Elaborazione originale dell’esempio delle slide."
         }
       ],
-      "concept": "Calcolare l’importanza relativa di un attributo"
+      "concept": "Calcolare l’importanza relativa di un attributo",
+      "pages": [
+        188
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-9",
@@ -2367,7 +2627,11 @@
           ]
         }
       ],
-      "concept": "Limiti interpretativi e di metodo della regressione conjoint"
+      "concept": "Limiti interpretativi e di metodo della regressione conjoint",
+      "pages": [
+        188
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-10",
@@ -2384,7 +2648,11 @@
           "text": "Il prezzo di riserva NON è il prezzo di listino, non coincide necessariamente con il prezzo osservato in un acquisto e non può essere identificato automaticamente con il prezzo più alto pagato in passato. I dati di acquisto forniscono indizi, non sempre una soglia esatta."
         }
       ],
-      "concept": "Reservation Price: tre definizioni complementari"
+      "concept": "Reservation Price: tre definizioni complementari",
+      "pages": [
+        188
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-11",
@@ -2406,7 +2674,12 @@
           "alt": "Reservation Price come soglia di indifferenza fra acquisto e non acquisto (esempio didattico originale)."
         }
       ],
-      "concept": "Prezzo di riserva con la funzione di utilità"
+      "concept": "Prezzo di riserva con la funzione di utilità",
+      "pages": [
+        188,
+        189
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-12",
@@ -2426,7 +2699,11 @@
           "text": "La willingness to pay per un miglioramento di attributo si può derivare con un modello lineare continuo U=β₀+βₐA+βₚp, βₚ<0: mantenendo costante U, la variazione di prezzo compensativa è Δp=−(βₐ/βₚ)ΔA. Questa relazione è una integrazione metodologica e non va confusa con le dummy di prezzo nell’esempio ufficiale."
         }
       ],
-      "concept": "Perché una Conjoint Analysis a prezzi discreti non identifica automaticamente il prezzo"
+      "concept": "Perché una Conjoint Analysis a prezzi discreti non identifica automaticamente il prezzo",
+      "pages": [
+        189
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-13",
@@ -2474,7 +2751,11 @@
           "text": "Le slide elencano questi metodi; le spiegazioni dei rispettivi limiti sono integrazioni didattiche. Un modello logit della scelta e una conjoint choice-based non sono identici alla regressione lineare sui rating presentata nell’esercizio ufficiale."
         }
       ],
-      "concept": "Metodi per misurare la disponibilità a pagare"
+      "concept": "Metodi per misurare la disponibilità a pagare",
+      "pages": [
+        189
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-14",
@@ -2491,7 +2772,12 @@
           "text": "Una comune specificazione logit è P(i)=exp(Uᵢ)/Σⱼexp(Uⱼ), dove la somma riguarda le alternative disponibili. Le quote stimate così ottenute sono quote di preferenza simulate, non quote di mercato reali garantite. È necessario considerare opzione di non acquisto, notorietà, disponibilità, distribuzione e qualità dei dati."
         }
       ],
-      "concept": "Integrazione: Choice-Based Conjoint e simulazioni"
+      "concept": "Integrazione: Choice-Based Conjoint e simulazioni",
+      "pages": [
+        189,
+        190
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-15",
@@ -2525,7 +2811,11 @@
           "text": "Esercizio E — Reservation Price U_acq=12−0,04p; U_non=5. All’indifferenza: 12−0,04p*=5 ⇒ p*=7/0,04=175 €. A 150 € è previsto acquisto (U_acq=6>5); a 200 € è previsto non acquisto (U_acq=4<5)."
         }
       ],
-      "concept": "Esercizi di riepilogo completamente svolti"
+      "concept": "Esercizi di riepilogo completamente svolti",
+      "pages": [
+        190
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-16",
@@ -2578,7 +2868,12 @@
           "text": "RISPOSTA — No: il rating misura preferenza modellata; vendite dipendono anche da altri fattori non inclusi nel modello."
         }
       ],
-      "concept": "Domande d’esame e risposte"
+      "concept": "Domande d’esame e risposte",
+      "pages": [
+        190,
+        191
+      ],
+      "pageReference": "section"
     },
     {
       "id": "l28-17",
@@ -2625,7 +2920,12 @@
           ]
         }
       ],
-      "concept": "Formulario finale"
+      "concept": "Formulario finale",
+      "pages": [
+        191,
+        194
+      ],
+      "pageReference": "section"
     },
     {
       "id": "appendice-e",
@@ -2676,7 +2976,11 @@
           "text": "Nella conjoint analysis, i coefficienti delle dummy dipendono dai livelli di riferimento: un coefficiente negativo non significa utilità assoluta negativa, ma utilità inferiore al baseline nel modello dato. La disponibilità marginale a pagare calcolata come −β_attributo/β_prezzo è interpretabile se β_prezzo non è zero e il modello descrive adeguatamente le preferenze nell’intervallo pertinente."
         }
       ],
-      "concept": "E. Capitolo 6 — Regressione e Conjoint Analysis"
+      "concept": "E. Capitolo 6 — Regressione e Conjoint Analysis",
+      "pages": [
+        194
+      ],
+      "pageReference": "section"
     }
   ],
   "relations": [

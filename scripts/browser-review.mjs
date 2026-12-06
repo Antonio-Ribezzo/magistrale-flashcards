@@ -77,7 +77,7 @@ async function navigate(hash,width,height=844){
   await call('Emulation.setTouchEmulationEnabled',{enabled:width<850});
   await call('Page.navigate',{url:origin+'/'+hash});
   await waitFor(`Boolean(document.querySelector('#page') && location.hash===${JSON.stringify(hash)})`);
-  if(hash.startsWith('#/manual/cdg/'))await waitFor("Boolean(document.querySelector('.manual-source-body'))");
+  if(hash.split('/')[1]==='manual'&&hash.split('/').length>3)await waitFor("Boolean(document.querySelector('.manual-source-body'))");
   if(hash==='#/plan')await waitFor("Boolean(document.querySelector('.planning-stats'))");
   await settle();
 }
@@ -193,7 +193,7 @@ try{
     results.push(await capture('lab-mobile'));
   }
   if(process.argv.includes('--full')||process.argv.includes('--manual')){
-    await evaluate(`(async()=>{const {remove}=await import('./js/db.js');for(const id of ['cdg-c01','cdg-c02','cdg-c03'])await remove('settings','manual-study:'+id);})()`);
+    await evaluate(`(async()=>{const {remove}=await import('./js/db.js');for(const id of ['cdg-c01','cdg-c02','cdg-c03','mca-c01','cyber-c01','si-c07'])await remove('settings','manual-study:'+id);})()`);
     await call('Page.reload',{ignoreCache:true});
     await waitFor("Boolean(document.querySelector('#page'))");
     await navigate('#/manual/cdg/cdg-c01/3',390);
@@ -231,6 +231,50 @@ try{
     await tap('[data-action="manual-worked-start"]');
     await waitFor("Boolean(document.querySelector('[data-action=manual-reveal]'))");
     results.push(await capture('manual-worked-guidance'));
+    const otherManuals=[['mca','mca-c01','l2-9'],['cyber','cyber-c01','p-16'],['si','si-c07','p-97']];
+    for(const [subject,chapter,section] of otherManuals){
+      await navigate('#/manual/'+subject,320);
+      await waitFor(`Boolean(document.querySelector('a[href="#/manual/${subject}/${chapter}"]'))`);
+      results.push(await capture('manual-overview-'+subject));
+      await navigate('#/manual/'+subject+'/'+chapter+'/'+section,320);
+      await waitFor("Boolean(document.querySelector('.manual-source-body'))");
+      await tap('[data-action="manual-read"]');
+      await waitFor("Boolean(document.querySelector('[data-action=manual-next]'))");
+      if(subject==='mca'){
+        await evaluate("(()=>{const input=document.querySelector('[data-manual-param=buyers]');input.value='10';input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+        await waitFor("document.querySelector('[data-manual-results]').textContent.includes('Variante didattica')");
+        if(!await evaluate("document.querySelector('[data-manual-results]').textContent.includes('22,22%')"))throw new Error('Market-share identity failed');
+      }else{
+        await waitFor("Boolean(document.querySelector('.manual-page-crop img')?.complete)");
+        await tap('[data-action="manual-zoom"]');
+        if(!await evaluate("document.querySelector('.manual-crop-scroll').scrollWidth>document.querySelector('.manual-crop-scroll').clientWidth"))throw new Error('Reading segment cannot be enlarged on mobile');
+        results.push(await capture('manual-segment-'+subject));
+        await tap('[data-action="manual-zoom"]');
+        await tap('[data-action="zoom-page"]');
+        if(!await evaluate("document.querySelector('.reader-page-viewport').scrollWidth>document.querySelector('.reader-page-viewport').clientWidth"))throw new Error('Original page cannot be enlarged on mobile');
+        results.push(await capture('manual-source-zoom-'+subject));
+        await tap('[data-action="zoom-page"]');
+        const index=await evaluate("[...document.querySelectorAll('[data-action=manual-activity]')].findIndex(button=>button.textContent.startsWith('Tabella'))");
+        if(index<0)throw new Error('Missing source-based page activity');
+        await tap('[data-action="manual-activity"][data-index="'+index+'"]');
+        await waitFor("Boolean(document.querySelector('[data-action=manual-choose]'))");
+        await tap('[data-action="manual-choose"]');
+        await waitFor("Boolean(document.querySelector('.learning-aid'))");
+      }
+      results.push(await capture('manual-explore-'+subject));
+      await tap('[data-action="manual-next"]');
+      await waitFor("Boolean(document.querySelector('.manual-completion'))");
+      await tap('[data-action="manual-practice-choose"]');
+      await call('Page.reload',{ignoreCache:true});
+      await waitFor("Boolean(document.querySelector('.manual-completion [aria-pressed=true]'))");
+      results.push(await capture('manual-saved-'+subject));
+      await tap('[data-action="manual-next"]');
+      await waitFor("Boolean(document.querySelector('[data-action=manual-finish]'))");
+      await tap('[data-action="manual-finish"]');
+      await waitFor(`location.hash!=='#/manual/${subject}/${chapter}/${section}'`);
+      const saved=await evaluate(`(async()=>{const {getAll}=await import('./js/db.js');return(await getAll('settings')).find(row=>row.key==='manual-study:${chapter}')?.value;})()`);
+      if(saved.subjectId!==subject||!saved.sections[section].completedAt)throw new Error('Wrong manual subject or missing completion: '+subject);
+    }
     if(process.argv.includes('--manual'))for(const theme of ['light','dark']){
       await evaluate(`(async()=>{const {put}=await import('./js/db.js');await put('settings',{key:'theme',value:${JSON.stringify(theme)}});})()`);
       await call('Page.reload',{ignoreCache:true});
@@ -238,6 +282,11 @@ try{
       for(const width of [320,1440]){
         await navigate('#/manual/cdg/cdg-c02/2-7',width);
         results.push(await capture('manual-'+theme+'-'+width));
+        for(const [subject,chapter,section] of otherManuals){
+          await navigate('#/manual/'+subject+'/'+chapter+'/'+section,width);
+          await waitFor("Boolean(document.querySelector('.manual-source-body'))");
+          results.push(await capture('manual-'+subject+'-'+theme+'-'+width));
+        }
       }
     }
   }
@@ -275,10 +324,10 @@ try{
     await tap('[data-action="plan-scenario"]');
     await waitFor("document.querySelector('.planning-scenario').textContent.includes('Scenario con tempo facoltativo')");
     results.push(await capture('plan-extra'));
-    await evaluate(`(async()=>{const {getAll,put}=await import('./js/db.js');const record=(await getAll('settings')).find(record=>record.key==='learning:cyber-c01');if(record){delete record.value.units['section:1'];await put('settings',record);}})()`);
+    await evaluate(`(async()=>{const {getAll,put}=await import('./js/db.js');const record=(await getAll('settings')).find(record=>record.key==='learning:cyber-c01');if(record){delete record.value.units['section:p-15'];await put('settings',record);}})()`);
     await call('Page.reload',{ignoreCache:true});
     await waitFor("Boolean(document.querySelector('.planning-stats'))");
-    await navigate('#/learn/cyber/cyber-c01/section%3A1',390);
+    await navigate('#/learn/cyber/cyber-c01/section%3Ap-15',390);
     await waitFor("Boolean(document.querySelector('.learning-lesson'))");
     await tap('[data-action="clock-start"]');
     await waitFor("Boolean(document.querySelector('[data-clock-elapsed]'))");
@@ -290,13 +339,14 @@ try{
     await waitFor("Boolean(document.querySelector('[data-action=clock-start]'))");
     const timeLog=await evaluate(`(async()=>{const {getAll}=await import('./js/db.js');const records=await getAll('settings');return records.find(record=>record.key==='study-time')?.value.logs.at(-1);})()`);
     if(!timeLog?.seconds||timeLog.kind!=='learning')throw new Error('Study time was not saved correctly: '+JSON.stringify(timeLog));
+    await waitFor("!document.querySelector('.toast')");
     for(let i=0;i<8;i++){
       const before=await evaluate("document.querySelector('.learning-lesson').textContent");
       await tap('[data-action="learning-next"]');
       await waitFor(`document.querySelector('.learning-lesson').textContent!==${JSON.stringify(before)}`);
     }
     await waitFor("Boolean(document.querySelector('.learning-checkpoint'))");
-    if(!await evaluate("document.querySelector('.learning-checkpoint').textContent.includes('6 concetti su 27')"))throw new Error('Lesson checkpoint did not preserve the six-concept batch');
+    if(!await evaluate("document.querySelector('.learning-checkpoint').textContent.includes('6 concetti su 12')"))throw new Error('Lesson checkpoint did not preserve the six-concept batch');
     if(!await evaluate("document.querySelector('.learning-lesson a[target=_blank]').href.endsWith('#page=15')"))throw new Error('Lesson source points to the wrong manual page');
     results.push(await capture('lesson-checkpoint-mobile'));
     await call('Page.reload',{ignoreCache:true});

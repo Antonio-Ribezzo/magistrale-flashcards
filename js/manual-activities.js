@@ -1,5 +1,11 @@
 // Every simulator starts from an example in the indicated manual section.
 export const manualSimulations={
+  'mca-c01/l2-9':{id:'market-share',title:'Esplora la scomposizione della quota di mercato',anchor:'200/900 litri',
+    parameters:[{id:'brand',label:'Acquisti della marca (litri)',min:10,max:360,step:10,value:200},{id:'buyers',label:'Brand buyers (famiglie)',min:1,max:19,step:1,value:7}],
+    assumptions:'Caso del vino: 40 famiglie, 20 category buyers, 900 litri totali. Gli acquisti di categoria dei brand buyers restano 360 litri. Per mantenere queste basi, i brand buyers restano meno di 20 e gli acquisti della marca sono positivi. Le varianti ridistribuiscono gli acquisti; non sono previsioni di vendita.',
+    question:'Spiega perché la quota di mercato resta uguale cambiando solo il numero dei brand buyers, con gli altri aggregati fissi.',
+    explanation:'MS = PS × SOW × HUI. PS = B/20, SOW = V/360 e HUI = (360/B)/(900/20). Con basi coerenti il prodotto coincide con V/900: è un’identità, non una relazione causale.',
+    practice:{prompt:'Nel caso originale, 200 litri su 900: qual è la quota di mercato?',labels:['55,56%','22,22%','35%'],reference:'200 / 900 × 100 = 22,22%. 55,56% è la Share of Wallet; 35% è la Penetration Share.'}},
   'cdg-c01/3':{id:'efficiency',title:'Esplora efficienza ed efficacia',
     anchor:'Un gruppo di sviluppo deve completare 20 funzionalità',
     parameters:[{id:'output',label:'Funzionalità completate',min:0,max:30,step:1,value:18},{id:'hours',label:'Ore effettivamente impiegate',min:50,max:600,step:10,value:300}],
@@ -41,5 +47,27 @@ export function simulationResult(simulation,values){
     const cost=45000+25000+p.indirect,margin=p.revenue-cost;
     return {cost,margin,percent:margin/p.revenue*100};
   }
+  if(simulation.id==='market-share')return {marketShare:p.brand/900*100,ps:p.buyers/20,sow:p.brand/360,hui:(360/p.buyers)/(900/20)};
   throw new Error('Esempio non disponibile');
 }
+
+// Transcriptions of specific original pages, checked against the PDF/page image.
+// No flashcard answers or invented alternatives are substituted for the source.
+export const manualPageTables={
+  'cyber-p16.webp':[
+    ['Obiettivo','Definizione nella pagina'],
+    ['Riservatezza','La riservatezza è la proprietà per cui un’informazione deve essere accessibile solo a soggetti, processi o sistemi autorizzati.'],
+    ['Integrità','L’integrità è la proprietà per cui dati e sistemi devono poter essere modificati solo in modi autorizzati, intenzionali e verificabili.'],
+    ['Disponibilità','La disponibilità è la proprietà per cui sistemi, servizi e dati devono essere accessibili e utilizzabili entro tempi ragionevoli da parte di chi è autorizzato.']
+  ],
+  'si-p97.webp':[
+    ['Vincolo / azione','Significato pratico','Errore tipico'],
+    ['NOT NULL','La colonna è obbligatoria.','Confondere DEFAULT con obbligatorietà.'],
+    ['CHECK (x > 0)','Rifiuta x ≤ 0, ma non NULL da solo.','Dimenticare anche NOT NULL.'],
+    ['UNIQUE (codice)','Codice univoco.','Ritenere UNIQUE equivalente a PRIMARY KEY.'],
+    ['FOREIGN KEY','Il riferimento deve esistere o essere nullo se ammesso.','Referenziare una colonna non univoca.'],
+    ['ON DELETE RESTRICT','Blocca cancellazioni con riferimenti attivi.','Cancellare il padre senza considerare i figli.'],
+    ['ON DELETE CASCADE','Cancella anche i figli collegati.','Usarlo su dati storici senza valutare la perdita.'],
+    ['ON DELETE SET NULL','Azzera il collegamento in tabella figlia.','Applicarlo a una FK con NOT NULL.']
+  ]
+};

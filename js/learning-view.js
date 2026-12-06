@@ -35,7 +35,7 @@ export function createLearning({getCatalog,getSettings,put,layout,esc,rich,btn,l
     return layout(`<div class="eyebrow">PRIMA COMPRENDI, POI RIPASSA</div><h1 class="page-title">Impara da zero</h1>
       <p class="page-subtitle">Un percorso per sezioni: spiegazioni e materiali prima delle domande. Procedi con i tuoi tempi e riprendi da dove eri rimasto.</p>
       <nav class="reader-nav" aria-label="Scegli la materia">${catalog.subjects.map(s=>link('#/learn/'+s.id,esc(s.name),s.id===selected?'btn primary':'btn outline')).join('')}</nav>
-      ${selected==='cdg'?`<section class="panel manual-welcome"><h2>Studia con il manuale</h2><p>Segui le sezioni del testo originale e affianca alla lettura tabelle, svolgimenti ed esempi esplorabili con aiuto.</p>${link('#/manual/cdg','Apri la lettura accompagnata','btn primary')}</section>`:''}
+      <section class="panel manual-welcome"><h2>Studia con il manuale</h2><p>Segui le sezioni del testo originale e affianca alla lettura tabelle, svolgimenti ed esempi esplorabili con aiuto.</p>${link('#/manual/'+selected,'Apri la lettura accompagnata','btn primary')}</section>
       <section class="panel learning-welcome"><h2>Costruisci le basi</h2><p>Leggi il manuale, scopri i concetti uno alla volta e segui gli esempi già svolti. Le attività di memorizzazione hanno aiuti visibili e non assegnano voti.</p>
         <p>Il percorso include ogni sezione disponibile, anche introduzioni e pagine illustrate. Gli argomenti non collegati alle sezioni vengono aggiunti usando le spiegazioni delle loro schede.</p>
         ${next?link(chapterPath(next),'Inizia o riprendi il prossimo capitolo','btn primary'): '<p>Hai affrontato tutte le sezioni caricate di questa materia. Puoi rileggerle o passare ai ripassi.</p>'}

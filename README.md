@@ -170,10 +170,22 @@ elimina ripassi. I nuovi capitoli aggiunti al programma partono da completare.
 
 ## Guida allo studio
 
-### Studia con il manuale: Controllo di Gestione
+### Studia con il manuale: tutte le quattro materie
 
-Dal menu **Studio dal manuale**, o dal pulsante nel capitolo CDG, si apre
-`#/manual/cdg`: 16 capitoli e tutte le 530 sezioni nell'ordine del testo.
+Dal menu **Studio dal manuale** (`#/manual`), o dal pulsante del capitolo,
+scegli la materia: `#/manual/cdg`, `#/manual/mca`, `#/manual/cyber`, `#/manual/si`.
+Il percorso comprende tutti i 54 capitoli e 1.558 sezioni del lettore:
+
+| Materia | Capitoli | Materiale nel percorso |
+| --- | ---: | --- |
+| Controllo di Gestione | 16 | 530 sezioni |
+| Marketing e Customer Analytics | 8 | 456 sezioni, comprese appendici e simulazioni |
+| Fondamenti di Cybersecurity | 14 | Tutte le 253 pagine originali, poi i 56 riepiloghi tematici |
+| Sistemi Informativi | 16 | Tutte le 258 pagine originali |
+
+Cybersecurity contiene 258 occorrenze di pagina: cinque pagine di confine
+appartengono a due capitoli e restano disponibili in entrambi. I riepiloghi
+precedenti conservano ID e contenuti; non sostituiscono le pagine del manuale.
 Il manuale resta la fonte principale: la sezione del lettore è affiancata alle
 attività, con un collegamento sempre disponibile alla pagina del PDF originale.
 Su mobile testo e attività sono disposti in verticale, con pulsanti per passare
@@ -181,16 +193,27 @@ dall'uno all'altra; il materiale rimane consultabile anche durante l'esercizio.
 
 Il percorso è **Leggi → Esplora con aiuto → Ricomponi → Concludi**:
 
-- Tre esempi esplorabili partono dai dati del manuale: efficienza/efficacia
+- Tre esempi esplorabili CDG partono dai dati del manuale: efficienza/efficacia
   (cap. 1, sezione 3), ammortamento lineare (cap. 2, sezione 2.7), margine di
   commessa (cap. 3, sezione 3.9, ID stabile `3-1`). I controlli modificano i
   parametri e aggiornano i risultati. Le varianti sono etichettate e si possono
   ripristinare i dati originali.
-- 133 tabelle e 9 schemi offrono collegamenti guidati fra le voci e il loro
+- In CDG, 133 tabelle e 9 schemi offrono collegamenti guidati fra le voci e il loro
   contenuto, usando esclusivamente le righe originali.
-- 24 blocchi di svolgimenti mostrano prima l'esempio completo e consentono di
+- In CDG, 24 blocchi di svolgimenti mostrano prima l'esempio completo e consentono di
   ripercorrerlo per passaggi. Quando possibile, nella ricomposizione si completa
   l'ultimo passaggio confrontando alternative tratte dallo stesso svolgimento.
+- Marketing riusa le proprie tabelle e i propri svolgimenti. Il caso del vino
+  (cap. 1, lezione 2, §9) permette di modificare litri e brand buyers e osservare
+  l'identità MS = PS × SOW × HUI. Le varianti mantengono esplicite le basi fisse:
+  non rappresentano una previsione causale.
+- Le pagine illustrate di Cybersecurity e SI si possono esplorare per tratti
+  consecutivi, separati negli spazi fra i blocchi originali del PDF. Sono ritagli
+  ingrandibili della pagina, senza riscrivere testo, codice o figure. Su mobile
+  l'ingrandimento scorre dentro il riquadro; i passaggi sono in una barra scorrevole.
+- I collegamenti guidati sulla triade CIA (Cyber, p. 16) e sui vincoli SQL
+  (SI, p. 97) utilizzano trascrizioni controllate di quelle pagine. Ogni voce
+  della trascrizione ha un collegamento assistito, con la fonte disponibile.
 - Le altre sezioni mantengono il testo e una traccia di riformulazione con aiuto.
   La presenza di una sezione nel percorso non implica un'attività personalizzata
   o un simulatore per ciascun suo concetto.
@@ -201,6 +224,9 @@ affidato allo studente. La conclusione della sezione registra il primo studio,
 senza dichiarare padronanza verificata. I ripassi vengono resi disponibili per
 le schede le cui sezioni di riferimento risultano affrontate; una sola
 introduzione non sblocca tutti gli approfondimenti collegati al suo argomento.
+Per Marketing i numeri delle sezioni sono risolti entro la lezione citata;
+per le pagine illustrate servono tutte le pagine citate, comprese quelle negli
+intervalli. Concludere soltanto i riepiloghi Cyber non sblocca il capitolo.
 I riferimenti non risolvibili in modo conservativo attendono il completamento
 del capitolo.
 
@@ -213,6 +239,11 @@ Le pagine del lettore CDG sono indicizzate rispetto al PDF; sono inclusi i
 glossari finali alle pagine 172 e 185. Dopo un'eventuale rigenerazione del
 materiale, `python scripts/index-cdg-pages.py` completa i riferimenti mancanti
 (richiede PyMuPDF, esclusivamente per la manutenzione del corpus).
+`python scripts/prepare-manual-readers.py` prepara i riferimenti MCA, le pagine
+Cyber e i tratti di lettura Cyber/SI dai PDF locali (PyMuPDF e Pillow, strumenti
+di manutenzione: non servono all'app). I PDF originali non vengono modificati.
+Alcuni riferimenti MCA rimangono ampi e sono indicati come intervallo del
+capitolo anziché come pagina puntuale.
 
 Il progetto didattico riprende esempi svolti e riduzione progressiva degli aiuti
 ([Sweller e colleghi, 2019](https://link.springer.com/article/10.1007/s10648-019-09465-5)),

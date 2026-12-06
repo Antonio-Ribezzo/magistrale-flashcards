@@ -21,8 +21,8 @@ export function learningProgress(settings) {
   const progress=Object.fromEntries(Object.entries(settings).filter(([key,value])=>
     key.startsWith('learning:') && value && typeof value==='object').map(([key,value])=>[key.slice(9),value]));
   for(const [key,manual] of Object.entries(settings)){
-    if(!key.startsWith('manual-study:cdg-')||!manual?.sections)continue;
-    const id=key.slice('manual-study:'.length),previous=progress[id] || {subjectId:'cdg',units:{}};
+    if(!key.startsWith('manual-study:')||!manual?.sections)continue;
+    const id=key.slice('manual-study:'.length),previous=progress[id] || {subjectId:id.split('-c')[0],units:{}};
     const units={...previous.units};
     for(const [sectionId,step] of Object.entries(manual.sections))if(step.completedAt){
       const unitId='section:'+sectionId,old=units[unitId] || {};

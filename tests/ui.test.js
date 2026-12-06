@@ -75,7 +75,7 @@ test('le pagine esistenti e il centro di controllo mostrano il catalogo reale',a
     vm.runInContext('render()',context);
     assert.match(root.innerHTML,/planning-stats/);
     assert.equal((root.innerHTML.match(/data-plan-field="exams\.[^.]+\.date"/g)||[]).length,4);
-    for(const route of ['#/manual/cdg','#/manual/cdg/cdg-c01/3','#/manual/cdg/cdg-c02/2-7','#/manual/cdg/cdg-c16']){
+    for(const route of ['#/manual/mca','#/manual/cyber','#/manual/si','#/manual/mca/mca-c01/l2-9','#/manual/cyber/cyber-c01/p-16','#/manual/si/si-c07/p-97','#/manual/cdg','#/manual/cdg/cdg-c01/3','#/manual/cdg/cdg-c02/2-7','#/manual/cdg/cdg-c16']){
       window.location.hash=route;vm.runInContext('render()',context);
       assert.match(root.innerHTML,/<main/);
       assert.doesNotMatch(root.innerHTML,/Pagina non trovata/);
